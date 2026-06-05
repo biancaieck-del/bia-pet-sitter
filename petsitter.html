@@ -229,8 +229,8 @@ h1,h2,h3{font-family:'Playfair Display',serif}
       <div id="dashProximos"><div class="loading"><div class="spinner"></div> Carregando...</div></div>
     </div>
     <div class="card">
-      <div class="card-title">🐾 Tutores com Contato Pendente</div>
-      <div id="dashPendentes"><div class="loading"><div class="spinner"></div> Carregando...</div></div>
+      <div class="card-title">🎂 Aniversariantes do Mês</div>
+      <div id="dashAniversariantes"><div class="loading"><div class="spinner"></div> Carregando...</div></div>
     </div>
   </div>
   <div class="grid-2">
@@ -295,13 +295,15 @@ h1,h2,h3{font-family:'Playfair Display',serif}
 <div id="tab-financeiro" class="tab-panel hidden">
   <div class="page-hdr">
     <div><h2 class="page-title">💰 Financeiro</h2><div class="page-sub">Faturamento, custos e rentabilidade</div></div>
-    <div style="display:flex;gap:8px">
+    <div style="display:flex;gap:8px;align-items:center">
+      <label style="font-size:12px;font-weight:700;color:var(--text-lt)">Período:</label>
+      <input type="month" class="fi" id="finMesSel" style="width:160px" onchange="calcKpisFinanceiro()">
       <button class="btn btn-secondary" onclick="novoInvestimento()">+ Investimento</button>
       <button class="btn btn-secondary" onclick="novoGastoGeral()">+ Gasto Geral</button>
     </div>
   </div>
   <div class="grid-4 mb16">
-    <div class="kpi"><div class="kpi-icon">💚</div><div class="kpi-val" id="kpiFatMes">—</div><div class="kpi-label">Faturamento Bruto</div><div class="kpi-sub" id="kpiFatSub"></div></div>
+    <div class="kpi"><div class="kpi-icon">💚</div><div class="kpi-val" id="kpiFatMes">—</div><div class="kpi-label">Faturamento Bruto</div><div class="kpi-sub" id="kpiFatSub">recebido no último dia do atendimento</div></div>
     <div class="kpi"><div class="kpi-icon">📢</div><div class="kpi-val" id="kpiInvest">—</div><div class="kpi-label">Investimento Marketing</div></div>
     <div class="kpi"><div class="kpi-icon">🚗</div><div class="kpi-val" id="kpiCustos">—</div><div class="kpi-label">Custos Operacionais</div></div>
     <div class="kpi"><div class="kpi-icon">💎</div><div class="kpi-val" id="kpiLucroFin">—</div><div class="kpi-label">Lucro Líquido</div></div>
@@ -452,16 +454,17 @@ h1,h2,h3{font-family:'Playfair Display',serif}
         </div>
         <div class="fg hidden" id="tBairroOutroWrap"><label>Bairro</label><input type="text" class="fi" id="tBairroOutro"></div>
         <div class="fg"><label>Origem</label>
-          <select class="fs" id="tOrigem">
+          <select class="fs" id="tOrigem" onchange="toggleOrigemTutor()">
             <option>Instagram</option><option>Facebook</option><option>Indicação</option><option>Panfletagem</option><option>OLX</option><option>WhatsApp</option><option>Google</option><option>Outro</option>
           </select>
         </div>
+        <div class="fg hidden" id="tOrigemIndicacaoWrap"><label>De quem?</label><input type="text" class="fi" id="tOrigemIndicacao" placeholder="Nome de quem indicou"></div>
+        <div class="fg hidden" id="tOrigemOutroWrap"><label>Qual origem?</label><input type="text" class="fi" id="tOrigemOutro" placeholder="Descreva"></div>
         <div class="fg"><label>Status</label>
           <select class="fs" id="tStatus">
-            <option>Prospecto</option><option>Ativo</option><option>Inativo</option>
+            <option>Ativo</option><option>Inativo</option>
           </select>
         </div>
-        <div class="fg"><label>Próximo Contato</label><input type="date" class="fi" id="tProxContato"></div>
         <div class="fg full"><label>Observações</label><textarea class="ft" id="tObs" placeholder="Anotações sobre o tutor..."></textarea></div>
       </div>
 
@@ -600,7 +603,7 @@ h1,h2,h3{font-family:'Playfair Display',serif}
         <div class="fg"><label class="req">Valor Gasto (R$)</label><input type="number" class="fi" id="caValor" placeholder="0,00"></div>
         <div class="fg full"><label>Motivo</label>
           <select class="fs" id="caMotivo" onchange="toggleCaOutro()">
-            <option>Uber</option><option>Ônibus</option><option>Compra para o pet</option><option>Outro</option>
+            <option>Uber</option><option>Ônibus</option><option>Reposição de material</option><option>Brinquedos</option><option>Petiscos</option><option>Outro</option>
           </select>
         </div>
         <div class="fg full hidden" id="caOutroWrap"><label>Especificar</label><input type="text" class="fi" id="caOutro"></div>
@@ -811,6 +814,8 @@ function initDateChip(){
 
 // ── TOGGLE HELPERS ──────────────────────────────
 function toggleBairroTutor(){ const j=v('tCidade').value==='Joinville'; show('tBairroJoinWrap',j); show('tBairroOutroWrap',!j); }
+function toggleOrigemTutor(){ const o=v('tOrigem').value; show('tOrigemIndicacaoWrap',o==='Indicação'); show('tOrigemOutroWrap',o==='Outro'); }
+function togglePetNasc(idx){ const sim=v('pf_sabenasc_'+idx).value==='sim'; ['pf_nascWrap_'+idx,'pf_idadeCalcWrap_'+idx].forEach(id=>show(id,sim)); ['pf_adocaoWrap_'+idx,'pf_idadeManualWrap_'+idx].forEach(id=>show(id,!sim)); }
 function togglePredio(){ show('pNomePredioWrap', v('pPredio').value==='sim'); }
 function toggleCaOutro(){ show('caOutroWrap', v('caMotivo').value==='Outro'); }
 function toggleProxContatoTutor(){ const r=v('ttResultado').value; show('ttProxWrap',!['Sem interesse'].includes(r)); }
@@ -857,15 +862,13 @@ function switchAn(el,sec){ document.querySelectorAll('.inner-tab').forEach(t=>t.
 // ── DASHBOARD ───────────────────────────────────
 function loadDashboard(){
   v('kpiTutores').textContent = allTutores.filter(t=>t.status==='Ativo').length;
-  const agMes = allAgendamentos.filter(a=>a.data_inicio&&a.data_inicio.startsWith(mesAtual));
-  v('kpiAgendMes').textContent = agMes.length;
+  v('kpiAgendMes').textContent = allAgendamentos.filter(a=>a.data_inicio&&a.data_inicio.startsWith(mesAtual)).length;
 
-  // Faturamento do mês
-  const fatMes = agMes.reduce((s,a)=>s+(a.total_estimado||0),0);
-  const custosMes = allCustosAgend.filter(c=>{
-    const ag=allAgendamentos.find(a=>a.id===c.agendamento_id);
-    return ag&&ag.data_inicio&&ag.data_inicio.startsWith(mesAtual);
-  }).reduce((s,c)=>s+(c.valor||0),0);
+  // Faturamento pelo ÚLTIMO dia (data_fim) — só recebe no final
+  const agMesFim = allAgendamentos.filter(a=>a.data_fim&&a.data_fim.startsWith(mesAtual)&&a.status!=='Cancelado');
+  const fatMes = agMesFim.reduce((s,a)=>s+(a.total_estimado||0),0);
+  const agsMesIds = agMesFim.map(a=>a.id);
+  const custosMes = allCustosAgend.filter(c=>agsMesIds.includes(c.agendamento_id)).reduce((s,c)=>s+(c.valor||0),0);
   const investMes = allInvestimentos.filter(i=>i.data&&i.data.startsWith(mesAtual)).reduce((s,i)=>s+(i.valor||0),0);
   const gastosMes = allGastosGerais.filter(g=>g.data&&g.data.startsWith(mesAtual)).reduce((s,g)=>s+(g.valor||0),0);
   const lucro = fatMes - custosMes - investMes - gastosMes;
@@ -880,13 +883,32 @@ function loadDashboard(){
       <div style="text-align:right"><div style="font-weight:700;color:var(--green)">${fmt(a.total_estimado)}</div><span class="badge badge-blue">${a.bairro||'—'}</span></div>
     </div>`).join('') : '<div class="empty">Nenhum agendamento futuro</div>';
 
-  // Pendentes de contato
-  const pend = allTutores.filter(t=>t.data_proximo_contato&&t.data_proximo_contato<=hoje&&t.status!=='Inativo').sort((a,b)=>a.data_proximo_contato.localeCompare(b.data_proximo_contato)).slice(0,5);
-  v('dashPendentes').innerHTML = pend.length ? pend.map(t=>`
-    <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--nude)">
-      <div><div style="font-weight:700;font-size:13px">${t.nome}</div><div class="td-sub">${t.telefone}</div></div>
-      <span class="badge ${t.data_proximo_contato<hoje?'badge-red':'badge-orange'}">${t.data_proximo_contato===hoje?'🟡 Hoje':'🔴 Atrasado'}</span>
-    </div>`).join('') : '<div class="empty">✅ Nenhum contato pendente</div>';
+  // Aniversariantes do mês
+  const mesNum = _now.getMonth() + 1;
+  const aniversariantes = allPets.filter(p => {
+    if(!p.data_nascimento) return false;
+    const m = parseInt(p.data_nascimento.split('-')[1]);
+    return m === mesNum;
+  }).sort((a,b) => {
+    const da = parseInt(a.data_nascimento.split('-')[2]);
+    const db = parseInt(b.data_nascimento.split('-')[2]);
+    return da - db;
+  });
+  const petEmoji2 = {Cão:'🐶',Gato:'🐱',Ave:'🦜',Roedor:'🐹'};
+  v('dashAniversariantes').innerHTML = aniversariantes.length ? aniversariantes.map(p => {
+    const tutor = allTutores.find(t=>t.id===p.tutor_id);
+    const dia = p.data_nascimento.split('-')[2];
+    const idade = calcIdadeStr(p.data_nascimento);
+    const isHoje = p.data_nascimento.slice(5) === hoje.slice(5);
+    return `<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--nude)">
+      <div style="font-size:22px">${petEmoji2[p.tipo]||'🐾'}</div>
+      <div style="flex:1">
+        <div style="font-weight:700;font-size:13px">${p.nome} ${isHoje?'🎉':''}</div>
+        <div class="td-sub">${tutor?.nome||'—'} · ${idade}</div>
+      </div>
+      <span class="badge ${isHoje?'badge-orange':'badge-gray'}">dia ${dia}</span>
+    </div>`;
+  }).join('') : '<div class="empty">🐾 Nenhum aniversariante este mês</div>';
 
   // Gráfico financeiro
   if(v('cDashFinanceiro')){ try{ Chart.getChart(v('cDashFinanceiro'))?.destroy(); }catch(e){} }
@@ -925,7 +947,6 @@ function renderTutores(){
       <td>${badge}</td>
       <td>
         <button class="action-btn" onclick="verTutor('${t.id}')" title="Ver">👁</button>
-        <button class="action-btn" onclick="abrirTentativaTutor('${t.id}')" title="Registrar contato">📞</button>
         <button class="action-btn" onclick="editarTutor('${t.id}')" title="Editar">✏️</button>
         <button class="action-btn" onclick="confirmarDelete('tutores_pets','${t.id}',loadAll,renderTutores)" title="Excluir">🗑</button>
       </td>
@@ -935,8 +956,9 @@ function renderTutores(){
 
 function novoTutor(){
   v('tId').value=''; v('mTutorTitle').textContent='🐾 Novo Tutor';
-  ['tNome','tTel','tTel2','tInsta','tFacebook','tBairroOutro','tObs','tEmergNome','tEmergTel','tEmergRelacao'].forEach(id=>{const el=v(id);if(el)el.value='';});
-  v('tCidade').value='Joinville'; v('tStatus').value='Prospecto'; v('tProxContato').value='';
+  ['tNome','tTel','tTel2','tInsta','tFacebook','tBairroOutro','tObs','tEmergNome','tEmergTel','tEmergRelacao','tOrigemIndicacao','tOrigemOutro'].forEach(id=>{const el=v(id);if(el)el.value='';});
+  v('tCidade').value='Joinville'; v('tStatus').value='Ativo'; v('tOrigem').value='Instagram';
+  toggleBairroTutor(); toggleOrigemTutor();
   petForms=[]; v('petsFormContainer').innerHTML=''; adicionarPetForm();
   toggleBairroTutor(); openModal('mTutor');
 }
@@ -961,8 +983,28 @@ function adicionarPetForm(pet=null){
       </div>
       <div class="fg"><label>Nome</label><input type="text" class="fi" id="pf_nome_${idx}" value="${pet?.nome||''}"></div>
       <div class="fg"><label>Raça</label><input type="text" class="fi" id="pf_raca_${idx}" value="${pet?.raca||''}"></div>
-      <div class="fg"><label>Data de Aniversário</label><input type="date" class="fi" id="pf_nasc_${idx}" value="${pet?.data_nascimento||''}" onchange="calcIdade(${idx})"></div>
-      <div class="fg"><label>Idade</label><input type="text" class="fi" id="pf_idade_${idx}" value="${pet?.data_nascimento?calcIdadeStr(pet.data_nascimento):''}" readonly style="background:var(--cream)"></div>
+      <div class="fg"><label>Sabe a data de aniversário?</label>
+        <select class="fs" id="pf_sabenasc_${idx}" onchange="togglePetNasc(${idx})">
+          <option value="sim" ${pet?.data_nascimento?'selected':''}>Sim</option>
+          <option value="nao" ${!pet?.data_nascimento?'selected':''}>Não</option>
+        </select>
+      </div>
+      <div class="fg" id="pf_nascWrap_${idx}" ${!pet?.data_nascimento?'style="display:none"':''}>
+        <label>Data de Aniversário</label>
+        <input type="date" class="fi" id="pf_nasc_${idx}" value="${pet?.data_nascimento||''}" onchange="calcIdade(${idx})">
+      </div>
+      <div class="fg" id="pf_idadeCalcWrap_${idx}" ${!pet?.data_nascimento?'style="display:none"':''}>
+        <label>Idade</label>
+        <input type="text" class="fi" id="pf_idade_${idx}" value="${pet?.data_nascimento?calcIdadeStr(pet.data_nascimento):''}" readonly style="background:var(--cream)">
+      </div>
+      <div class="fg" id="pf_adocaoWrap_${idx}" ${pet?.data_nascimento?'style="display:none"':''}>
+        <label>Mês/Ano de Adoção (aprox.)</label>
+        <input type="month" class="fi" id="pf_adocao_${idx}" value="${pet?.mes_adocao||''}">
+      </div>
+      <div class="fg" id="pf_idadeManualWrap_${idx}" ${pet?.data_nascimento?'style="display:none"':''}>
+        <label>Idade (preencher manualmente)</label>
+        <input type="text" class="fi" id="pf_idadeManual_${idx}" value="${pet?.idade_manual||''}" placeholder="Ex: 3 anos">
+      </div>
       <div class="fg"><label>Toma medicação contínua?</label>
         <select class="fs" id="pf_med_${idx}" onchange="toggleMedPet(${idx})">
           <option value="nao" ${!pet?.medicacao?'selected':''}>Não</option>
@@ -994,10 +1036,12 @@ function editarTutor(id){
   v('tInsta').value=t.instagram||''; v('tFacebook').value=t.facebook||'';
   v('tCidade').value=t.cidade||'Joinville';
   v('tBairroJoin').value=t.bairro||'América'; v('tBairroOutro').value=t.bairro_outro||'';
-  v('tOrigem').value=t.origem||'Instagram'; v('tStatus').value=t.status||'Prospecto';
-  v('tProxContato').value=t.data_proximo_contato||''; v('tObs').value=t.observacoes||'';
+  v('tOrigem').value=t.origem||'Instagram'; v('tStatus').value=t.status||'Ativo';
+  v('tOrigemIndicacao') && (v('tOrigemIndicacao').value=t.origem_indicacao||'');
+  v('tOrigemOutro') && (v('tOrigemOutro').value=t.origem_outro||'');
+  v('tObs').value=t.observacoes||'';
   v('tEmergNome').value=t.emerg_nome||''; v('tEmergTel').value=t.emerg_tel||''; v('tEmergRelacao').value=t.emerg_relacao||'';
-  toggleBairroTutor();
+  toggleBairroTutor(); toggleOrigemTutor();
   petForms=[]; v('petsFormContainer').innerHTML='';
   const meusPets=allPets.filter(p=>p.tutor_id===id);
   if(meusPets.length) meusPets.forEach(p=>adicionarPetForm(p));
@@ -1010,7 +1054,8 @@ async function salvarTutor(){
   if(!nome||!tel){ toast('Nome e telefone são obrigatórios!',false); return; }
   const bairro=v('tCidade').value==='Joinville'?v('tBairroJoin').value:null;
   const bairro_outro=v('tCidade').value!=='Joinville'?v('tBairroOutro').value||null:null;
-  const payload={nome,telefone:tel,telefone2:v('tTel2').value||null,instagram:v('tInsta').value||null,facebook:v('tFacebook').value||null,cidade:v('tCidade').value,bairro,bairro_outro,origem:v('tOrigem').value,status:v('tStatus').value,data_proximo_contato:v('tProxContato').value||null,observacoes:v('tObs').value||null,emerg_nome:v('tEmergNome').value||null,emerg_tel:v('tEmergTel').value||null,emerg_relacao:v('tEmergRelacao').value||null};
+  const origem=v('tOrigem').value;
+  const payload={nome,telefone:tel,telefone2:v('tTel2').value||null,instagram:v('tInsta').value||null,facebook:v('tFacebook').value||null,cidade:v('tCidade').value,bairro,bairro_outro,origem,origem_indicacao:origem==='Indicação'?v('tOrigemIndicacao').value||null:null,origem_outro:origem==='Outro'?v('tOrigemOutro').value||null:null,status:v('tStatus').value,observacoes:v('tObs').value||null,emerg_nome:v('tEmergNome').value||null,emerg_tel:v('tEmergTel').value||null,emerg_relacao:v('tEmergRelacao').value||null};
   const editId=v('tId').value;
   let err, tutorId=editId;
   if(editId){ ({error:err}=await sb.from('tutores_pets').update(payload).eq('id',editId)); }
@@ -1021,7 +1066,8 @@ async function salvarTutor(){
     const pf=petForms[i]; if(!pf) continue;
     const tipo=v('pf_tipo_'+i)?.value; const nome=v('pf_nome_'+i)?.value.trim();
     if(!tipo||!nome) continue;
-    const pp={tutor_id:tutorId,tipo,nome,raca:v('pf_raca_'+i)?.value||null,data_nascimento:v('pf_nasc_'+i)?.value||null,medicacao:v('pf_med_'+i)?.value==='sim'?v('pf_medDesc_'+i)?.value||null:null,observacoes:v('pf_obs_'+i)?.value||null};
+    const sabenasc=v('pf_sabenasc_'+i)?.value==='sim';
+    const pp={tutor_id:tutorId,tipo,nome,raca:v('pf_raca_'+i)?.value||null,data_nascimento:sabenasc?v('pf_nasc_'+i)?.value||null:null,mes_adocao:!sabenasc?v('pf_adocao_'+i)?.value||null:null,idade_manual:!sabenasc?v('pf_idadeManual_'+i)?.value||null:null,medicacao:v('pf_med_'+i)?.value==='sim'?v('pf_medDesc_'+i)?.value||null:null,observacoes:v('pf_obs_'+i)?.value||null};
     const pid=v('pf_id_'+i)?.value;
     if(pid) await sb.from('pets').update(pp).eq('id',pid);
     else await sb.from('pets').insert([pp]);
@@ -1147,7 +1193,8 @@ function renderAgendamentos(filtro=''){
       <td>${a.bairro||'—'}</td>
       <td><span class="badge ${statusCor}">${a.status}</span></td>
       <td>
-        <button class="action-btn" onclick="verAgendamento('${a.id}')" title="Ver">👁</button>
+        <button class="action-btn" onclick="verAgendamento('${a.id}')" title="Ver detalhes">👁</button>
+        <button class="action-btn" style="color:var(--orange)" onclick="abrirCustoAgend('${a.id}')" title="Registrar custo">💸</button>
         <button class="action-btn" onclick="editarAgendamento('${a.id}')" title="Editar">✏️</button>
         <button class="action-btn" onclick="confirmarDelete('agendamentos_pets','${a.id}',loadAll,renderAgendamentos)" title="Excluir">🗑</button>
       </td>
@@ -1309,14 +1356,19 @@ async function salvarCustoAgend(){
 async function excluirCustoAgend(custoId,agendId){ confirmarDelete('custos_agendamento',custoId,async()=>{ await loadAll(); verAgendamento(agendId); }); }
 
 // ── FINANCEIRO ──────────────────────────────────
+function getMesFin(){ return v('finMesSel')?.value || mesAtual; }
+
 function calcKpisFinanceiro(){
-  const fat=allAgendamentos.filter(a=>a.data_inicio&&a.data_inicio.startsWith(mesAtual)).reduce((s,a)=>s+(a.total_estimado||0),0);
-  const inv=allInvestimentos.filter(i=>i.data&&i.data.startsWith(mesAtual)).reduce((s,i)=>s+(i.valor||0),0);
-  const cust=allCustosAgend.reduce((s,c)=>s+(c.valor||0),0);
-  const gg=allGastosGerais.filter(g=>g.data&&g.data.startsWith(mesAtual)).reduce((s,g)=>s+(g.valor||0),0);
+  const mes = getMesFin();
+  // Faturamento pelo ÚLTIMO DIA do atendimento (data_fim)
+  const fat=allAgendamentos.filter(a=>a.data_fim&&a.data_fim.startsWith(mes)&&a.status!=='Cancelado').reduce((s,a)=>s+(a.total_estimado||0),0);
+  const inv=allInvestimentos.filter(i=>i.data&&i.data.startsWith(mes)).reduce((s,i)=>s+(i.valor||0),0);
+  // Custos dos agendamentos cujo data_fim está no mês selecionado
+  const agsMes=allAgendamentos.filter(a=>a.data_fim&&a.data_fim.startsWith(mes)).map(a=>a.id);
+  const cust=allCustosAgend.filter(c=>agsMes.includes(c.agendamento_id)).reduce((s,c)=>s+(c.valor||0),0);
+  const gg=allGastosGerais.filter(g=>g.data&&g.data.startsWith(mes)).reduce((s,g)=>s+(g.valor||0),0);
   v('kpiFatMes').textContent=fmt(fat); v('kpiInvest').textContent=fmt(inv);
   v('kpiCustos').textContent=fmt(cust+gg); v('kpiLucroFin').textContent=fmt(fat-inv-cust-gg);
-  v('kpiFatSub').textContent=mesAtual;
 }
 
 function renderInvestimentos(){
@@ -1446,14 +1498,14 @@ function getMeses(){
 function loadAnalises(section){
   const meses=getMeses();
   if(section==='fin'){
-    // Faturamento por mês
-    const fatData=meses.map(m=>allAgendamentos.filter(a=>a.data_inicio&&a.data_inicio.startsWith(m.key)).reduce((s,a)=>s+(a.total_estimado||0),0));
+    // Faturamento pelo ÚLTIMO DIA (data_fim) — recebe só no final
+    const fatData=meses.map(m=>allAgendamentos.filter(a=>a.data_fim&&a.data_fim.startsWith(m.key)&&a.status!=='Cancelado').reduce((s,a)=>s+(a.total_estimado||0),0));
     createChart('cFatMes',{type:'bar',data:{labels:meses.map(m=>m.label),datasets:[{label:'Faturamento',data:fatData,backgroundColor:'#3D6B4F',borderRadius:5}]},options:chartOpts()});
 
-    // Custos vs Faturamento
-    const custData=meses.map(m=>{
-      const agMes=allAgendamentos.filter(a=>a.data_inicio&&a.data_inicio.startsWith(m.key)).map(a=>a.id);
-      const custViagem=allCustosAgend.filter(c=>agMes.includes(c.agendamento_id)).reduce((s,c)=>s+(c.valor||0),0);
+    // Custos vs Faturamento — custos dos agendamentos que fecham no mês
+    const custData=meses.map((m,i)=>{
+      const agIds=allAgendamentos.filter(a=>a.data_fim&&a.data_fim.startsWith(m.key)).map(a=>a.id);
+      const custViagem=allCustosAgend.filter(c=>agIds.includes(c.agendamento_id)).reduce((s,c)=>s+(c.valor||0),0);
       const inv=allInvestimentos.filter(i=>i.data&&i.data.startsWith(m.key)).reduce((s,i)=>s+(i.valor||0),0);
       const gg=allGastosGerais.filter(g=>g.data&&g.data.startsWith(m.key)).reduce((s,g)=>s+(g.valor||0),0);
       return custViagem+inv+gg;
@@ -1526,6 +1578,7 @@ function loadAnalises(section){
 async function init(){
   initDateChip();
   ['ttHorario','aHorario'].forEach(id=>{ const el=v(id); if(el) el.innerHTML=buildHorarioOpts(); });
+  if(v('finMesSel')) v('finMesSel').value = mesAtual;
   await loadAll();
   loadDashboard();
 }
