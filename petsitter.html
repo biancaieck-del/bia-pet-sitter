@@ -1,0 +1,1535 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bia Pet Sitter</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root {
+  --cream:    #F5F0E8;
+  --nude:     #E8DDD0;
+  --brown:    #5C3D2E;
+  --brown-lt: #8B6252;
+  --green:    #3D6B4F;
+  --green-lt: #6B9E7E;
+  --orange:   #E07B39;
+  --orange-lt:#F2A96B;
+  --blue:     #4A7FA5;
+  --blue-lt:  #7AAEC8;
+  --text:     #2D1F14;
+  --text-lt:  #7A6152;
+  --border:   #D9CEBF;
+  --white:    #FFFDF9;
+  --shadow:   0 2px 12px rgba(92,61,46,0.10);
+  --shadow-lg:0 8px 32px rgba(92,61,46,0.15);
+  --radius:   14px;
+  --radius-sm:8px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Nunito',sans-serif;background:var(--cream);color:var(--text);min-height:100vh;display:flex;flex-direction:column}
+h1,h2,h3{font-family:'Playfair Display',serif}
+
+/* NAV */
+.nav{background:var(--white);border-bottom:2px solid var(--nude);display:flex;align-items:center;gap:0;padding:0;position:sticky;top:0;z-index:100;box-shadow:var(--shadow)}
+.nav-brand{display:flex;align-items:center;gap:10px;padding:10px 20px;border-right:1px solid var(--border);min-width:220px}
+.nav-brand img{width:44px;height:44px;border-radius:50%;object-fit:cover}
+.nav-brand span{font-family:'Playfair Display',serif;font-size:15px;font-weight:700;color:var(--brown);line-height:1.2}
+.nav-brand small{display:block;font-family:'Nunito',sans-serif;font-size:10px;color:var(--green);font-weight:700;letter-spacing:0.5px;text-transform:uppercase}
+.nav-tabs{display:flex;gap:0;flex:1;overflow-x:auto}
+.nav-tab{padding:14px 16px;font-size:12.5px;font-weight:700;color:var(--text-lt);cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap;transition:all .2s;letter-spacing:0.3px;text-transform:uppercase}
+.nav-tab:hover{color:var(--orange);background:rgba(224,123,57,.05)}
+.nav-tab.active{color:var(--orange);border-bottom-color:var(--orange);background:rgba(224,123,57,.07)}
+.nav-right{padding:0 16px;display:flex;align-items:center;gap:8px}
+.date-chip{background:var(--nude);border-radius:20px;padding:6px 14px;font-size:12px;font-weight:600;color:var(--brown)}
+
+/* MAIN */
+.main{flex:1;padding:20px;max-width:1400px;margin:0 auto;width:100%}
+.page-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.page-title{font-size:22px;color:var(--brown)}
+.page-sub{font-size:13px;color:var(--text-lt);margin-top:2px}
+
+/* CARDS */
+.card{background:var(--white);border-radius:var(--radius);border:1px solid var(--border);padding:18px;box-shadow:var(--shadow)}
+.card-title{font-size:13px;font-weight:700;color:var(--text-lt);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:14px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.mb16{margin-bottom:16px}
+
+/* KPI */
+.kpi{background:var(--white);border-radius:var(--radius);border:1px solid var(--border);padding:16px 20px;box-shadow:var(--shadow)}
+.kpi-icon{font-size:24px;margin-bottom:8px}
+.kpi-val{font-size:26px;font-weight:800;color:var(--brown);line-height:1}
+.kpi-label{font-size:11.5px;color:var(--text-lt);margin-top:4px;font-weight:600}
+.kpi-sub{font-size:11px;color:var(--green);margin-top:2px;font-weight:600}
+
+/* BUTTONS */
+.btn{padding:9px 18px;border-radius:var(--radius-sm);font-family:'Nunito',sans-serif;font-size:13px;font-weight:700;cursor:pointer;border:none;transition:all .2s;display:inline-flex;align-items:center;gap:6px}
+.btn-primary{background:var(--orange);color:#fff}
+.btn-primary:hover{background:#c9672a;transform:translateY(-1px);box-shadow:0 4px 12px rgba(224,123,57,.3)}
+.btn-secondary{background:var(--nude);color:var(--brown);border:1px solid var(--border)}
+.btn-secondary:hover{background:var(--border)}
+.btn-green{background:var(--green);color:#fff}
+.btn-green:hover{background:#2d5238}
+.btn-sm{padding:6px 12px;font-size:12px}
+
+/* TABLE */
+.table-wrap{overflow-x:auto}
+.data-table{width:100%;border-collapse:collapse;font-size:13px}
+.data-table th{padding:10px 14px;text-align:left;font-size:11px;font-weight:700;color:var(--text-lt);text-transform:uppercase;letter-spacing:0.5px;border-bottom:2px solid var(--border);background:var(--cream)}
+.data-table td{padding:12px 14px;border-bottom:1px solid var(--nude);vertical-align:middle}
+.data-table tr:hover td{background:rgba(224,123,57,.04)}
+.td-sub{font-size:11px;color:var(--text-lt);margin-top:2px}
+
+/* BADGES */
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700}
+.badge-green{background:#E6F4EC;color:#2D6A3F}
+.badge-orange{background:#FEF0E6;color:#C05A1A}
+.badge-blue{background:#E6F0F8;color:#2D5F85}
+.badge-gray{background:#F0EDE8;color:var(--text-lt)}
+.badge-red{background:#FDEAEA;color:#C0392B}
+.badge-brown{background:#F2EAE4;color:var(--brown)}
+
+/* FORM */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fg{display:flex;flex-direction:column;gap:5px}
+.fg.full{grid-column:1/-1}
+.fg label{font-size:12px;font-weight:700;color:var(--text-lt);text-transform:uppercase;letter-spacing:0.3px}
+.fg label.req::after{content:" *";color:var(--orange)}
+.fi,.fs,.ft{width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-family:'Nunito',sans-serif;font-size:13px;color:var(--text);background:var(--white);outline:none;transition:border .2s}
+.fi:focus,.fs:focus,.ft:focus{border-color:var(--orange);box-shadow:0 0 0 3px rgba(224,123,57,.1)}
+.ft{resize:vertical;min-height:70px}
+
+/* MODAL */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(45,31,20,.5);backdrop-filter:blur(3px);z-index:1000;align-items:center;justify-content:center}
+.modal-bg.open{display:flex}
+.modal{background:var(--white);border-radius:16px;width:90%;max-width:680px;max-height:90vh;overflow-y:auto;box-shadow:var(--shadow-lg)}
+.modal-lg{max-width:860px}
+.modal-hdr{padding:20px 24px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:var(--white);z-index:1;border-radius:16px 16px 0 0}
+.modal-hdr h3{font-size:18px;color:var(--brown)}
+.modal-close{background:none;border:none;font-size:20px;cursor:pointer;color:var(--text-lt);padding:4px;border-radius:6px}
+.modal-close:hover{background:var(--nude);color:var(--brown)}
+.modal-body{padding:20px 24px}
+.modal-footer{padding:16px 24px;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:10px}
+
+/* PET CHIP */
+.pet-chip{display:inline-flex;align-items:center;gap:5px;background:var(--cream);border:1px solid var(--border);border-radius:20px;padding:4px 10px;font-size:12px;font-weight:600;color:var(--brown)}
+.pet-list{display:flex;flex-wrap:wrap;gap:6px}
+
+/* TIMELINE */
+.timeline{display:flex;flex-direction:column;gap:0}
+.tl-item{display:flex;gap:12px;padding:10px 0;position:relative}
+.tl-item::before{content:'';position:absolute;left:11px;top:28px;bottom:-10px;width:2px;background:var(--nude)}
+.tl-item:last-child::before{display:none}
+.tl-dot{width:24px;height:24px;border-radius:50%;background:var(--orange);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff;font-weight:700;margin-top:2px}
+.tl-content{flex:1}
+.tl-date{font-size:11.5px;color:var(--text-lt);font-weight:600}
+.tl-text{font-size:13px;color:var(--text);margin-top:2px}
+
+/* ACTION BTNS */
+.action-btn{background:none;border:none;cursor:pointer;padding:5px;border-radius:6px;font-size:15px;transition:background .15s}
+.action-btn:hover{background:var(--nude)}
+
+/* SEARCH */
+.search-bar{display:flex;gap:10px;align-items:center;margin-bottom:16px}
+.search-input{flex:1;padding:9px 14px 9px 36px;border:1.5px solid var(--border);border-radius:var(--radius-sm);font-family:'Nunito',sans-serif;font-size:13px;background:var(--white) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%237A6152' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.35-4.35'/%3E%3C/svg%3E") no-repeat 12px center;outline:none}
+.search-input:focus{border-color:var(--orange)}
+
+/* HIDDEN */
+.hidden{display:none!important}
+
+/* MINI CARD */
+.mini-card{background:var(--cream);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px 14px;margin-bottom:10px;position:relative}
+.mini-card-title{font-size:12px;font-weight:700;color:var(--brown);text-transform:uppercase;letter-spacing:0.3px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+
+/* LOADING / EMPTY */
+.loading{display:flex;align-items:center;justify-content:center;gap:10px;padding:40px;color:var(--text-lt)}
+.spinner{width:20px;height:20px;border:2px solid var(--border);border-top-color:var(--orange);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.empty{text-align:center;padding:40px;color:var(--text-lt);font-size:14px}
+
+/* FILTER ROW */
+.filter-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.filter-chip{padding:5px 14px;border-radius:20px;font-size:12px;font-weight:700;cursor:pointer;border:1.5px solid var(--border);background:var(--white);color:var(--text-lt);transition:all .2s}
+.filter-chip.active{background:var(--orange);color:#fff;border-color:var(--orange)}
+
+/* SECTION SEP */
+.section-sep{border:none;border-top:1px solid var(--border);margin:16px 0}
+
+/* INSIGHT */
+.insight{background:var(--cream);border-radius:var(--radius-sm);padding:10px 14px;margin-top:10px;font-size:12.5px;color:var(--text-lt)}
+
+/* INNER TABS */
+.inner-tabs{display:flex;gap:0;border-bottom:2px solid var(--border);margin-bottom:18px}
+.inner-tab{padding:10px 18px;font-size:12.5px;font-weight:700;color:var(--text-lt);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;transition:all .2s}
+.inner-tab.active{color:var(--orange);border-bottom-color:var(--orange)}
+
+/* TOAST */
+#toast{position:fixed;bottom:24px;right:24px;background:var(--brown);color:#fff;padding:12px 20px;border-radius:var(--radius-sm);font-size:13px;font-weight:600;z-index:9999;opacity:0;transition:opacity .3s;pointer-events:none;box-shadow:var(--shadow-lg)}
+#toast.show{opacity:1}
+#toast.err{background:#C0392B}
+
+/* STATUS PILL */
+.pill{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;letter-spacing:0.2px}
+
+/* PERIOD DISPLAY */
+.period-display{background:var(--green);color:#fff;border-radius:var(--radius-sm);padding:8px 14px;font-size:13px;font-weight:700;margin-top:8px;display:inline-block}
+
+@media(max-width:768px){
+  .grid-2,.grid-3,.grid-4{grid-template-columns:1fr}
+  .form-grid{grid-template-columns:1fr}
+  .nav-brand{min-width:auto}
+  .nav-tab{padding:12px 10px;font-size:11px}
+}
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="nav">
+  <div class="nav-brand">
+    <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='50' fill='%23F5F0E8'/%3E%3Ctext y='.9em' font-size='60' x='20'%3E🐾%3C/text%3E%3C/svg%3E" alt="logo" id="navLogo">
+    <span>Bia Pet Sitter<small>Gestão & Análises</small></span>
+  </div>
+  <div class="nav-tabs">
+    <div class="nav-tab active" data-tab="dashboard" onclick="goTab('dashboard')">🏠 Dashboard</div>
+    <div class="nav-tab" data-tab="leads" onclick="goTab('leads')">🐾 Tutores</div>
+    <div class="nav-tab" data-tab="agendamentos" onclick="goTab('agendamentos')">📅 Agendamentos</div>
+    <div class="nav-tab" data-tab="financeiro" onclick="goTab('financeiro')">💰 Financeiro</div>
+    <div class="nav-tab" data-tab="panfletagem" onclick="goTab('panfletagem')">📄 Panfletagem</div>
+    <div class="nav-tab" data-tab="metas" onclick="goTab('metas')">🎯 Metas</div>
+    <div class="nav-tab" data-tab="remarketing" onclick="goTab('remarketing')">📣 Remarketing</div>
+    <div class="nav-tab" data-tab="analises" onclick="goTab('analises')">📊 Análises</div>
+  </div>
+  <div class="nav-right">
+    <div class="date-chip" id="dateChip"></div>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<div class="main">
+
+<!-- ── DASHBOARD ─────────────────────────────────── -->
+<div id="tab-dashboard" class="tab-panel">
+  <div class="page-hdr">
+    <div><h2 class="page-title">🐾 Olá, Bia!</h2><div class="page-sub" id="dashSubtitle"></div></div>
+  </div>
+  <div class="grid-4 mb16">
+    <div class="kpi"><div class="kpi-icon">🐶</div><div class="kpi-val" id="kpiTutores">—</div><div class="kpi-label">Tutores Ativos</div></div>
+    <div class="kpi"><div class="kpi-icon">📅</div><div class="kpi-val" id="kpiAgendMes">—</div><div class="kpi-label">Agendamentos no Mês</div></div>
+    <div class="kpi"><div class="kpi-icon">💚</div><div class="kpi-val" id="kpiFaturamento">—</div><div class="kpi-label">Faturamento do Mês</div></div>
+    <div class="kpi"><div class="kpi-icon">💸</div><div class="kpi-val" id="kpiLucro">—</div><div class="kpi-label">Lucro Líquido</div></div>
+  </div>
+  <div class="grid-2 mb16">
+    <div class="card">
+      <div class="card-title">📅 Próximos Agendamentos</div>
+      <div id="dashProximos"><div class="loading"><div class="spinner"></div> Carregando...</div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">🐾 Tutores com Contato Pendente</div>
+      <div id="dashPendentes"><div class="loading"><div class="spinner"></div> Carregando...</div></div>
+    </div>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">💰 Resumo Financeiro do Mês</div>
+      <canvas id="cDashFinanceiro" height="160"></canvas>
+    </div>
+    <div class="card">
+      <div class="card-title">🐾 Pets Mais Atendidos</div>
+      <canvas id="cDashPets" height="160"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- ── TUTORES / LEADS ─────────────────────────────── -->
+<div id="tab-leads" class="tab-panel hidden">
+  <div class="page-hdr">
+    <div><h2 class="page-title">🐾 Tutores & Pets</h2><div class="page-sub">Cadastro completo de tutores e seus animais</div></div>
+    <button class="btn btn-primary" onclick="novoTutor()">+ Novo Tutor</button>
+  </div>
+  <div class="search-bar">
+    <input type="text" class="search-input" id="searchTutores" placeholder="Buscar por nome, telefone..." oninput="renderTutores()">
+    <select class="fs" style="width:180px" id="filtroStatusTutor" onchange="renderTutores()">
+      <option value="">Todos os status</option>
+      <option>Ativo</option><option>Inativo</option><option>Prospecto</option>
+    </select>
+  </div>
+  <div class="card" style="padding:0;overflow:hidden">
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Tutor</th><th>Pets</th><th>Bairro</th><th>Redes Sociais</th><th>Status</th><th>Próx. Contato</th><th>Ações</th></tr></thead>
+        <tbody id="tutoresBody"><tr><td colspan="7"><div class="loading"><div class="spinner"></div>Carregando...</div></td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ── AGENDAMENTOS ─────────────────────────────── -->
+<div id="tab-agendamentos" class="tab-panel hidden">
+  <div class="page-hdr">
+    <div><h2 class="page-title">📅 Agendamentos</h2><div class="page-sub">Períodos de cuidado e visitas</div></div>
+    <button class="btn btn-primary" onclick="novoAgendamento()">+ Novo Agendamento</button>
+  </div>
+  <div class="filter-row">
+    <div class="filter-chip active" onclick="filtroAgend(this,'')">Todos</div>
+    <div class="filter-chip" onclick="filtroAgend(this,'Confirmado')">✅ Confirmados</div>
+    <div class="filter-chip" onclick="filtroAgend(this,'Pendente')">⏳ Pendentes</div>
+    <div class="filter-chip" onclick="filtroAgend(this,'Concluído')">🎉 Concluídos</div>
+    <div class="filter-chip" onclick="filtroAgend(this,'Cancelado')">❌ Cancelados</div>
+  </div>
+  <div class="card" style="padding:0;overflow:hidden">
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Tutor</th><th>Pets</th><th>Período</th><th>Dias</th><th>Valor/Visita</th><th>Total</th><th>Bairro</th><th>Status</th><th>Ações</th></tr></thead>
+        <tbody id="agendBody"><tr><td colspan="9"><div class="loading"><div class="spinner"></div>Carregando...</div></td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ── FINANCEIRO ─────────────────────────────── -->
+<div id="tab-financeiro" class="tab-panel hidden">
+  <div class="page-hdr">
+    <div><h2 class="page-title">💰 Financeiro</h2><div class="page-sub">Faturamento, custos e rentabilidade</div></div>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-secondary" onclick="novoInvestimento()">+ Investimento</button>
+      <button class="btn btn-secondary" onclick="novoGastoGeral()">+ Gasto Geral</button>
+    </div>
+  </div>
+  <div class="grid-4 mb16">
+    <div class="kpi"><div class="kpi-icon">💚</div><div class="kpi-val" id="kpiFatMes">—</div><div class="kpi-label">Faturamento Bruto</div><div class="kpi-sub" id="kpiFatSub"></div></div>
+    <div class="kpi"><div class="kpi-icon">📢</div><div class="kpi-val" id="kpiInvest">—</div><div class="kpi-label">Investimento Marketing</div></div>
+    <div class="kpi"><div class="kpi-icon">🚗</div><div class="kpi-val" id="kpiCustos">—</div><div class="kpi-label">Custos Operacionais</div></div>
+    <div class="kpi"><div class="kpi-icon">💎</div><div class="kpi-val" id="kpiLucroFin">—</div><div class="kpi-label">Lucro Líquido</div></div>
+  </div>
+  <div class="inner-tabs">
+    <div class="inner-tab active" onclick="switchFin(this,'fin-invest')">📢 Investimentos em Marketing</div>
+    <div class="inner-tab" onclick="switchFin(this,'fin-gastos')">🧾 Gastos Gerais</div>
+  </div>
+  <div id="fin-invest">
+    <div style="display:flex;justify-content:flex-end;margin-bottom:12px">
+      <button class="btn btn-primary btn-sm" onclick="novoInvestimento()">+ Registrar Investimento</button>
+    </div>
+    <div class="card" style="padding:0;overflow:hidden">
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Data</th><th>Plataforma</th><th>Valor</th><th>Observação</th><th>Ações</th></tr></thead>
+          <tbody id="investBody"><tr><td colspan="5"><div class="loading"><div class="spinner"></div>Carregando...</div></td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div id="fin-gastos" class="hidden">
+    <div style="display:flex;justify-content:flex-end;margin-bottom:12px">
+      <button class="btn btn-primary btn-sm" onclick="novoGastoGeral()">+ Registrar Gasto</button>
+    </div>
+    <div class="card" style="padding:0;overflow:hidden">
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Data</th><th>Categoria</th><th>Descrição</th><th>Valor</th><th>Ações</th></tr></thead>
+          <tbody id="gastosBody"><tr><td colspan="5"><div class="loading"><div class="spinner"></div>Carregando...</div></td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── PANFLETAGEM ─────────────────────────────── -->
+<div id="tab-panfletagem" class="tab-panel hidden">
+  <div class="page-hdr">
+    <div><h2 class="page-title">📄 Panfletagem</h2><div class="page-sub">Registro de distribuição de material</div></div>
+    <button class="btn btn-primary" onclick="novaPanfletagem()">+ Nova Panfletagem</button>
+  </div>
+  <div class="card" style="padding:0;overflow:hidden">
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Data</th><th>Bairro</th><th>Prédio?</th><th>Qtd. Panfletos</th><th>Obs.</th><th>Ações</th></tr></thead>
+        <tbody id="panfBody"><tr><td colspan="6"><div class="loading"><div class="spinner"></div>Carregando...</div></td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ── METAS ─────────────────────────────── -->
+<div id="tab-metas" class="tab-panel hidden">
+  <div class="page-hdr">
+    <div><h2 class="page-title">🎯 Metas</h2><div class="page-sub">Posts, panfletagem e atendimentos mensais</div></div>
+    <button class="btn btn-primary" onclick="novoMeta()">+ Definir Meta</button>
+  </div>
+  <div id="metasContainer"><div class="loading"><div class="spinner"></div>Carregando...</div></div>
+</div>
+
+<!-- ── REMARKETING ─────────────────────────────── -->
+<div id="tab-remarketing" class="tab-panel hidden">
+  <div class="page-hdr">
+    <div><h2 class="page-title">📣 Remarketing</h2><div class="page-sub">Registro de campanhas enviadas</div></div>
+    <button class="btn btn-primary" onclick="novoRemarketing()">+ Registrar Campanha</button>
+  </div>
+  <div class="card" style="padding:0;overflow:hidden">
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Data</th><th>Tema</th><th>Canal</th><th>Público Alvo</th><th>Obs.</th><th>Ações</th></tr></thead>
+        <tbody id="remarkBody"><tr><td colspan="6"><div class="loading"><div class="spinner"></div>Carregando...</div></td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ── ANÁLISES ─────────────────────────────── -->
+<div id="tab-analises" class="tab-panel hidden">
+  <div class="page-hdr"><h2 class="page-title">📊 Análises</h2></div>
+  <div class="inner-tabs">
+    <div class="inner-tab active" onclick="switchAn(this,'an-fin')">💰 Financeiro</div>
+    <div class="inner-tab" onclick="switchAn(this,'an-pets')">🐾 Pets & Tutores</div>
+    <div class="inner-tab" onclick="switchAn(this,'an-mkt')">📢 Marketing</div>
+  </div>
+  <div id="an-fin">
+    <div class="grid-2 mb16">
+      <div class="card"><div class="card-title">💰 Faturamento por Mês</div><canvas id="cFatMes" height="180"></canvas></div>
+      <div class="card"><div class="card-title">💸 Custos vs Faturamento</div><canvas id="cCustosFat" height="180"></canvas></div>
+    </div>
+    <div class="grid-2 mb16">
+      <div class="card"><div class="card-title">🏘 Receita por Bairro</div><canvas id="cBairroReceita" height="180"></canvas></div>
+      <div class="card"><div class="card-title">📈 Lucro Líquido Mensal</div><canvas id="cLucroMes" height="180"></canvas></div>
+    </div>
+  </div>
+  <div id="an-pets" class="hidden">
+    <div class="grid-2 mb16">
+      <div class="card"><div class="card-title">🐾 Tipo de Pet Atendido</div><canvas id="cTipoPet" height="180"></canvas></div>
+      <div class="card"><div class="card-title">📅 Agendamentos por Mês</div><canvas id="cAgendMes" height="180"></canvas></div>
+    </div>
+    <div class="grid-2 mb16">
+      <div class="card"><div class="card-title">🏘 Bairros com Mais Tutores</div><canvas id="cBairroTutor" height="180"></canvas></div>
+      <div class="card"><div class="card-title">📣 Origem dos Tutores</div><canvas id="cOrigemTutor" height="180"></canvas></div>
+    </div>
+  </div>
+  <div id="an-mkt" class="hidden">
+    <div class="grid-2 mb16">
+      <div class="card"><div class="card-title">📢 Investimento em Marketing por Mês</div><canvas id="cMktMes" height="180"></canvas></div>
+      <div class="card"><div class="card-title">📱 Canal de Remarketing Mais Usado</div><canvas id="cCanalRemark" height="180"></canvas></div>
+    </div>
+    <div class="grid-2 mb16">
+      <div class="card"><div class="card-title">🗺 Panfletagem por Bairro</div><canvas id="cPanfBairro" height="180"></canvas></div>
+      <div class="card"><div class="card-title">💰 ROI de Marketing</div><canvas id="cROI" height="180"></canvas><div class="insight" id="insROI"></div></div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /main -->
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<!-- ════════════════════════════════════════════════
+     MODAIS
+════════════════════════════════════════════════ -->
+
+<!-- MODAL TUTOR -->
+<div class="modal-bg" id="mTutor">
+  <div class="modal modal-lg">
+    <div class="modal-hdr"><h3 id="mTutorTitle">🐾 Novo Tutor</h3><button class="modal-close" onclick="closeModal('mTutor')">✕</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="tId">
+      <div class="form-grid">
+        <div class="fg"><label class="req">Nome do Tutor</label><input type="text" class="fi" id="tNome" placeholder="Nome completo"></div>
+        <div class="fg"><label class="req">Telefone Principal</label><input type="tel" class="fi" id="tTel" placeholder="47 99999-9999"></div>
+        <div class="fg"><label>Telefone Adicional</label><input type="tel" class="fi" id="tTel2" placeholder="Opcional"></div>
+        <div class="fg"><label>Instagram</label><input type="text" class="fi" id="tInsta" placeholder="@usuario"></div>
+        <div class="fg"><label>Facebook</label><input type="text" class="fi" id="tFacebook" placeholder="Nome no Facebook"></div>
+        <div class="fg"><label>Cidade</label>
+          <select class="fs" id="tCidade" onchange="toggleBairroTutor()">
+            <option>Joinville</option><option>Araquari</option><option>São Francisco do Sul</option><option>Outra</option>
+          </select>
+        </div>
+        <div class="fg" id="tBairroJoinWrap"><label>Bairro</label>
+          <select class="fs" id="tBairroJoin">
+            <option>América</option><option>Anita Garibaldi</option><option>Atiradores</option><option>Aventureiro</option><option>Boa Vista</option><option>Bom Retiro</option><option>Bucarein</option><option>Centro</option><option>Comasa</option><option>Costa e Silva</option><option>Espinheiros</option><option>Fátima</option><option>Floresta</option><option>Glória</option><option>Guanabara</option><option>Iririú</option><option>Itaum</option><option>Itinga</option><option>Jardim Iririú</option><option>Jardim Paraíso</option><option>Jarivatuba</option><option>João Costa</option><option>Nova Brasília</option><option>Paranaguamirim</option><option>Parque Guarani</option><option>Petrópolis</option><option>Pirabeiraba</option><option>Saguaçu</option><option>Santo Antônio</option><option>São Marcos</option><option>Vila Nova</option><option>Outro</option>
+          </select>
+        </div>
+        <div class="fg hidden" id="tBairroOutroWrap"><label>Bairro</label><input type="text" class="fi" id="tBairroOutro"></div>
+        <div class="fg"><label>Origem</label>
+          <select class="fs" id="tOrigem">
+            <option>Instagram</option><option>Facebook</option><option>Indicação</option><option>Panfletagem</option><option>OLX</option><option>WhatsApp</option><option>Google</option><option>Outro</option>
+          </select>
+        </div>
+        <div class="fg"><label>Status</label>
+          <select class="fs" id="tStatus">
+            <option>Prospecto</option><option>Ativo</option><option>Inativo</option>
+          </select>
+        </div>
+        <div class="fg"><label>Próximo Contato</label><input type="date" class="fi" id="tProxContato"></div>
+        <div class="fg full"><label>Observações</label><textarea class="ft" id="tObs" placeholder="Anotações sobre o tutor..."></textarea></div>
+      </div>
+
+      <hr class="section-sep">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <h3 style="font-size:16px;color:var(--brown)">🐾 Pets</h3>
+        <button class="btn btn-secondary btn-sm" onclick="adicionarPetForm()">+ Adicionar Pet</button>
+      </div>
+      <div id="petsFormContainer"></div>
+
+      <hr class="section-sep">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <h3 style="font-size:16px;color:var(--brown)">🚨 Contato de Emergência</h3>
+      </div>
+      <div class="form-grid">
+        <div class="fg"><label>Nome</label><input type="text" class="fi" id="tEmergNome" placeholder="Nome do veterinário ou familiar"></div>
+        <div class="fg"><label>Telefone</label><input type="tel" class="fi" id="tEmergTel" placeholder="47 99999-9999"></div>
+        <div class="fg full"><label>Relação</label><input type="text" class="fi" id="tEmergRelacao" placeholder="Ex: Veterinário, Mãe, Vizinha..."></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('mTutor')">Cancelar</button>
+      <button class="btn btn-primary" onclick="salvarTutor()">Salvar Tutor</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL VER TUTOR -->
+<div class="modal-bg" id="mVerTutor">
+  <div class="modal modal-lg">
+    <div class="modal-hdr"><h3 id="mVerTutorTitle">Tutor</h3><button class="modal-close" onclick="closeModal('mVerTutor')">✕</button></div>
+    <div class="modal-body" id="mVerTutorBody"></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('mVerTutor')">Fechar</button>
+      <button class="btn btn-primary" id="btnEditarTutor" onclick="">✏️ Editar Tutor</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL TENTATIVA TUTOR -->
+<div class="modal-bg" id="mTentativaTutor">
+  <div class="modal" style="max-width:460px">
+    <div class="modal-hdr"><h3 id="mTentTutorTitle">📞 Registrar Contato</h3><button class="modal-close" onclick="closeModal('mTentativaTutor')">✕</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="ttLeadId">
+      <input type="hidden" id="ttEditId">
+      <div id="ttNomeLabel" style="background:var(--cream);border-radius:8px;padding:10px 14px;margin-bottom:14px;font-size:13px;font-weight:600;color:var(--brown)"></div>
+      <div class="form-grid">
+        <div class="fg"><label>Data</label><input type="date" class="fi" id="ttData"></div>
+        <div class="fg"><label>Horário</label><select class="fs" id="ttHorario"><option value="">— Selecionar —</option></select></div>
+        <div class="fg"><label>Canal</label>
+          <select class="fs" id="ttCanal">
+            <option>WhatsApp</option><option>Ligação</option><option>Instagram</option><option>Visita</option><option>Outro</option>
+          </select>
+        </div>
+        <div class="fg"><label>Resultado</label>
+          <select class="fs" id="ttResultado" onchange="toggleProxContatoTutor()">
+            <option>Não atendeu</option><option>Não respondeu</option><option>Atendeu / Respondeu</option><option>Agendou visita</option><option>Sem interesse</option><option>Caixa postal</option>
+          </select>
+        </div>
+        <div class="fg full" id="ttProxWrap"><label>Próximo contato previsto</label><input type="date" class="fi" id="ttProxContato"></div>
+        <div class="fg full"><label>Observação</label><textarea class="ft" id="ttObs" style="min-height:60px"></textarea></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('mTentativaTutor')">Cancelar</button>
+      <button class="btn btn-primary" id="ttBtnSalvar" onclick="salvarTentativaTutor()">Registrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL AGENDAMENTO -->
+<div class="modal-bg" id="mAgendamento">
+  <div class="modal modal-lg">
+    <div class="modal-hdr"><h3 id="mAgendTitle">📅 Novo Agendamento</h3><button class="modal-close" onclick="closeModal('mAgendamento')">✕</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="aId">
+      <div class="form-grid">
+        <div class="fg"><label class="req">Nome do Tutor</label>
+          <input type="text" class="fi" id="aNomeTutor" placeholder="Digite para buscar..." oninput="autocompleteTutor()" list="tutorList">
+          <datalist id="tutorList"></datalist>
+        </div>
+        <div class="fg"><label>Telefone</label><input type="tel" class="fi" id="aTelTutor"></div>
+        <div class="fg"><label class="req">Data Início</label><input type="date" class="fi" id="aInicio" onchange="calcDias()"></div>
+        <div class="fg"><label class="req">Data Fim</label><input type="date" class="fi" id="aFim" onchange="calcDias()"></div>
+        <div class="fg"><label>Dias</label><input type="text" class="fi" id="aDias" readonly style="background:var(--cream)"></div>
+        <div class="fg"><label>Valor por Visita (R$)</label><input type="number" class="fi" id="aValorVisita" placeholder="0,00" oninput="calcTotal()"></div>
+        <div class="fg"><label>Visitas por Dia</label><input type="number" class="fi" id="aVisitasDia" value="1" min="1" oninput="calcTotal()"></div>
+        <div class="fg"><label>Horário da Visita</label><select class="fs" id="aHorario"><option value="">— Selecionar —</option></select></div>
+        <div class="fg"><label>Total Estimado</label><input type="text" class="fi" id="aTotal" readonly style="background:var(--cream);font-weight:700;color:var(--green)"></div>
+        <div class="fg"><label>Status</label>
+          <select class="fs" id="aStatus">
+            <option>Pendente</option><option>Confirmado</option><option>Concluído</option><option>Cancelado</option>
+          </select>
+        </div>
+        <div class="fg"><label>Cidade</label><select class="fs" id="aCidade"><option>Joinville</option><option>Araquari</option><option>São Francisco do Sul</option><option>Outra</option></select></div>
+        <div class="fg"><label>Bairro</label><input type="text" class="fi" id="aBairro" placeholder="Bairro"></div>
+        <div class="fg full"><label>Observações</label><textarea class="ft" id="aObs" style="min-height:60px"></textarea></div>
+      </div>
+
+      <hr class="section-sep">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <h3 style="font-size:15px;color:var(--brown)">🐾 Pets neste Agendamento</h3>
+        <button class="btn btn-secondary btn-sm" onclick="adicionarPetAgend()">+ Adicionar Pet</button>
+      </div>
+      <div id="petsAgendContainer"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('mAgendamento')">Cancelar</button>
+      <button class="btn btn-primary" onclick="salvarAgendamento()">Salvar Agendamento</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL VER AGENDAMENTO -->
+<div class="modal-bg" id="mVerAgend">
+  <div class="modal modal-lg">
+    <div class="modal-hdr"><h3 id="mVerAgendTitle">Agendamento</h3><button class="modal-close" onclick="closeModal('mVerAgend')">✕</button></div>
+    <div class="modal-body" id="mVerAgendBody"></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('mVerAgend')">Fechar</button>
+      <button class="btn btn-primary" id="btnEditarAgend">✏️ Editar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CUSTO AGENDAMENTO -->
+<div class="modal-bg" id="mCustoAgend">
+  <div class="modal" style="max-width:440px">
+    <div class="modal-hdr"><h3>🧾 Registrar Custo</h3><button class="modal-close" onclick="closeModal('mCustoAgend')">✕</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="caAgendId">
+      <input type="hidden" id="caEditId">
+      <div class="form-grid">
+        <div class="fg"><label>Data</label><input type="date" class="fi" id="caData"></div>
+        <div class="fg"><label class="req">Valor Gasto (R$)</label><input type="number" class="fi" id="caValor" placeholder="0,00"></div>
+        <div class="fg full"><label>Motivo</label>
+          <select class="fs" id="caMotivo" onchange="toggleCaOutro()">
+            <option>Uber</option><option>Ônibus</option><option>Compra para o pet</option><option>Outro</option>
+          </select>
+        </div>
+        <div class="fg full hidden" id="caOutroWrap"><label>Especificar</label><input type="text" class="fi" id="caOutro"></div>
+        <div class="fg full"><label>Observação</label><textarea class="ft" id="caObs" style="min-height:50px"></textarea></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('mCustoAgend')">Cancelar</button>
+      <button class="btn btn-primary" id="caBtnSalvar" onclick="salvarCustoAgend()">Registrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL INVESTIMENTO -->
+<div class="modal-bg" id="mInvestimento">
+  <div class="modal" style="max-width:440px">
+    <div class="modal-hdr"><h3>📢 Registrar Investimento em Marketing</h3><button class="modal-close" onclick="closeModal('mInvestimento')">✕</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="invId">
+      <div class="form-grid">
+        <div class="fg"><label class="req">Data</label><input type="date" class="fi" id="invData"></div>
+        <div class="fg"><label class="req">Valor (R$)</label><input type="number" class="fi" id="invValor" placeholder="0,00"></div>
+        <div class="fg full"><label>Plataforma</label>
+          <select class="fs" id="invPlat">
+            <option>Instagram</option><option>Facebook</option><option>Google Ads</option><option>TikTok</option><option>Outro</option>
+          </select>
+        </div>
+        <div class="fg full"><label>Observação</label><textarea class="ft" id="invObs" style="min-height:50px"></textarea></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('mInvestimento')">Cancelar</button>
+      <button class="btn btn-primary" onclick="salvarInvestimento()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL GASTO GERAL -->
+<div class="modal-bg" id="mGastoGeral">
+  <div class="modal" style="max-width:440px">
+    <div class="modal-hdr"><h3>🧾 Registrar Gasto Geral</h3><button class="modal-close" onclick="closeModal('mGastoGeral')">✕</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="ggId">
+      <div class="form-grid">
+        <div class="fg"><label class="req">Data</label><input type="date" class="fi" id="ggData"></div>
+        <div class="fg"><label class="req">Valor (R$)</label><input type="number" class="fi" id="ggValor" placeholder="0,00"></div>
+        <div class="fg full"><label>Categoria</label>
+          <select class="fs" id="ggCategoria">
+            <option>Panfletos / Impressão</option><option>Cartões de Visita</option><option>Combustível</option><option>Brinde / Presente</option><option>Material Pet</option><option>Outro</option>
+          </select>
+        </div>
+        <div class="fg full"><label>Descrição</label><textarea class="ft" id="ggDesc" style="min-height:50px" placeholder="Descreva o gasto..."></textarea></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('mGastoGeral')">Cancelar</button>
+      <button class="btn btn-primary" onclick="salvarGastoGeral()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL PANFLETAGEM -->
+<div class="modal-bg" id="mPanfletagem">
+  <div class="modal" style="max-width:480px">
+    <div class="modal-hdr"><h3>📄 Registrar Panfletagem</h3><button class="modal-close" onclick="closeModal('mPanfletagem')">✕</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="pId">
+      <div class="form-grid">
+        <div class="fg"><label class="req">Data</label><input type="date" class="fi" id="pData"></div>
+        <div class="fg"><label>Bairro</label>
+          <select class="fs" id="pBairro">
+            <option>América</option><option>Anita Garibaldi</option><option>Atiradores</option><option>Aventureiro</option><option>Boa Vista</option><option>Bom Retiro</option><option>Bucarein</option><option>Centro</option><option>Comasa</option><option>Costa e Silva</option><option>Espinheiros</option><option>Fátima</option><option>Floresta</option><option>Glória</option><option>Guanabara</option><option>Iririú</option><option>Itaum</option><option>Itinga</option><option>Jardim Iririú</option><option>Jardim Paraíso</option><option>Jarivatuba</option><option>João Costa</option><option>Nova Brasília</option><option>Paranaguamirim</option><option>Parque Guarani</option><option>Petrópolis</option><option>Pirabeiraba</option><option>Saguaçu</option><option>Santo Antônio</option><option>São Marcos</option><option>Vila Nova</option>
+          </select>
+        </div>
+        <div class="fg"><label>Qtd. Panfletos</label><input type="number" class="fi" id="pQtd" min="1"></div>
+        <div class="fg"><label>Prédio?</label>
+          <select class="fs" id="pPredio" onchange="togglePredio()">
+            <option value="nao">Não</option><option value="sim">Sim</option>
+          </select>
+        </div>
+        <div class="fg full hidden" id="pNomePredioWrap"><label>Nome do Prédio</label><input type="text" class="fi" id="pNomePredio"></div>
+        <div class="fg full"><label>Observações</label><textarea class="ft" id="pObs" style="min-height:50px"></textarea></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('mPanfletagem')">Cancelar</button>
+      <button class="btn btn-primary" onclick="salvarPanfletagem()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL META -->
+<div class="modal-bg" id="mMeta">
+  <div class="modal" style="max-width:480px">
+    <div class="modal-hdr"><h3>🎯 Definir Meta</h3><button class="modal-close" onclick="closeModal('mMeta')">✕</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="metaId">
+      <div class="form-grid">
+        <div class="fg"><label>Mês</label><input type="month" class="fi" id="metaMes"></div>
+        <div class="fg"><label>Meta de Posts (redes sociais)</label><input type="number" class="fi" id="metaPosts" min="0"></div>
+        <div class="fg"><label>Meta de Panfletagem (qtd)</label><input type="number" class="fi" id="metaPanf" min="0"></div>
+        <div class="fg"><label>Meta de Atendimentos</label><input type="number" class="fi" id="metaAtend" min="0"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('mMeta')">Cancelar</button>
+      <button class="btn btn-primary" onclick="salvarMeta()">Salvar Meta</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL REMARKETING -->
+<div class="modal-bg" id="mRemarketing">
+  <div class="modal" style="max-width:500px">
+    <div class="modal-hdr"><h3>📣 Registrar Campanha</h3><button class="modal-close" onclick="closeModal('mRemarketing')">✕</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="rkId">
+      <div class="form-grid">
+        <div class="fg"><label class="req">Data</label><input type="date" class="fi" id="rkData"></div>
+        <div class="fg"><label class="req">Canal</label>
+          <select class="fs" id="rkCanal">
+            <option>WhatsApp</option><option>Instagram</option><option>Facebook</option>
+          </select>
+        </div>
+        <div class="fg full"><label class="req">Tema da Campanha</label><input type="text" class="fi" id="rkTema" placeholder="Ex: Férias de Julho, Dia dos Animais..."></div>
+        <div class="fg full"><label>Público Alvo</label>
+          <select class="fs" id="rkPublico">
+            <option>Todos os tutores</option><option>Leads ativos</option><option>Tutores inativos</option><option>Lista específica</option>
+          </select>
+        </div>
+        <div class="fg full"><label>Observações</label><textarea class="ft" id="rkObs" style="min-height:60px" placeholder="Resultado, engajamento, observações..."></textarea></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('mRemarketing')">Cancelar</button>
+      <button class="btn btn-primary" onclick="salvarRemarketing()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRMAR DELETE -->
+<div class="modal-bg" id="mConfirmDelete">
+  <div class="modal" style="max-width:380px">
+    <div class="modal-hdr"><h3>⚠️ Confirmar Exclusão</h3><button class="modal-close" onclick="closeModal('mConfirmDelete')">✕</button></div>
+    <div class="modal-body"><p style="font-size:14px;color:var(--text-lt)">Tem certeza que deseja excluir este registro? Esta ação não pode ser desfeita.</p></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('mConfirmDelete')">Cancelar</button>
+      <button class="btn btn-primary" style="background:#C0392B" id="btnConfirmDel">Excluir</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════
+     JAVASCRIPT
+════════════════════════════════════════════════ -->
+<script>
+// ── CONFIG SUPABASE ─────────────────────────────
+const SUPABASE_URL = 'https://oytelqfhmuboemuaqsay.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_YowDR2rh8JIE_f22fBKXAw_wn8Pxy-V';
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+// ── DATA LOCAL ──────────────────────────────────
+function localDateStr(d){ return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-'); }
+function addDays(ds,n){ const d=new Date(ds+'T12:00:00'); d.setDate(d.getDate()+n); return localDateStr(d); }
+const _now = new Date();
+const hoje = localDateStr(_now);
+const mesAtual = hoje.slice(0,7);
+
+// ── DADOS ───────────────────────────────────────
+let allTutores=[], allAgendamentos=[], allPets=[], allTentativasTutor=[], allCustosAgend=[];
+let allInvestimentos=[], allGastosGerais=[], allPanfletagens=[], allMetas=[], allRemarketing=[];
+let petForms=[], petAgendForms=[];
+let currentTab='dashboard';
+let deleteCallback=null;
+let anSection='an-fin';
+
+// ── UTILS ───────────────────────────────────────
+const v = id => document.getElementById(id);
+const show = (id, s) => { const el=v(id); if(el) el.classList.toggle('hidden',!s); };
+function fmt(n){ return n==null?'—':'R$ '+Number(n).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function fmtDate(d){ if(!d) return '—'; const [y,m,dd]=d.split('-'); return `${dd}/${m}/${y}`; }
+function fmtMes(ym){ if(!ym) return '—'; const [y,m]=ym.split('-'); const meses=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez']; return meses[+m-1]+'/'+y; }
+function toast(msg, ok=true){ const t=v('toast'); t.textContent=msg; t.classList.toggle('err',!ok); t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),3000); }
+function openModal(id){ v(id).classList.add('open'); }
+function closeModal(id){ v(id).classList.remove('open'); }
+
+function buildHorarioOpts(){
+  let o='<option value="">— Selecionar —</option>';
+  for(let h=7;h<=21;h++){
+    o+=`<option value="${String(h).padStart(2,'0')}:00">${String(h).padStart(2,'0')}:00</option>`;
+    o+=`<option value="${String(h).padStart(2,'0')}:30">${String(h).padStart(2,'0')}:30</option>`;
+  }
+  o+='<option value="22:00">22:00</option>';
+  return o;
+}
+
+// ── CHART OPTS ──────────────────────────────────
+function chartOpts(){ return {responsive:true,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{font:{family:'Nunito',size:11}}},y:{grid:{color:'#E8DDD0'},ticks:{font:{family:'Nunito',size:11}}}}}; }
+const COLORS=['#E07B39','#3D6B4F','#4A7FA5','#C9A84C','#8B6252','#6B9E7E','#7AAEC8','#F2A96B'];
+
+// ── DATE CHIP ───────────────────────────────────
+function initDateChip(){
+  const d=_now;
+  const ds=d.toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'short'});
+  v('dateChip').textContent=ds;
+  v('dashSubtitle').textContent=`Hoje é ${d.toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long',year:'numeric'})}`;
+}
+
+// ── TOGGLE HELPERS ──────────────────────────────
+function toggleBairroTutor(){ const j=v('tCidade').value==='Joinville'; show('tBairroJoinWrap',j); show('tBairroOutroWrap',!j); }
+function togglePredio(){ show('pNomePredioWrap', v('pPredio').value==='sim'); }
+function toggleCaOutro(){ show('caOutroWrap', v('caMotivo').value==='Outro'); }
+function toggleProxContatoTutor(){ const r=v('ttResultado').value; show('ttProxWrap',!['Sem interesse'].includes(r)); }
+
+// ── LOAD DATA ───────────────────────────────────
+async function loadAll(){
+  const [t,a,p,tt,ca,inv,gg,panf,met,rk] = await Promise.all([
+    sb.from('tutores_pets').select('*').order('created_at',{ascending:false}),
+    sb.from('agendamentos_pets').select('*').order('data_inicio',{ascending:false}),
+    sb.from('pets').select('*'),
+    sb.from('tentativas_tutor').select('*').order('data_contato',{ascending:false}),
+    sb.from('custos_agendamento').select('*').order('data',{ascending:false}),
+    sb.from('investimentos_mkt').select('*').order('data',{ascending:false}),
+    sb.from('gastos_gerais_pet').select('*').order('data',{ascending:false}),
+    sb.from('panfletagens_pet').select('*').order('data',{ascending:false}),
+    sb.from('metas_pet').select('*'),
+    sb.from('remarketing_pet').select('*').order('data',{ascending:false}),
+  ]);
+  allTutores=t.data||[]; allAgendamentos=a.data||[]; allPets=p.data||[];
+  allTentativasTutor=tt.data||[]; allCustosAgend=ca.data||[];
+  allInvestimentos=inv.data||[]; allGastosGerais=gg.data||[];
+  allPanfletagens=panf.data||[]; allMetas=met.data||[]; allRemarketing=rk.data||[];
+}
+
+// ── TABS ────────────────────────────────────────
+function goTab(tab){
+  currentTab=tab;
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.add('hidden'));
+  document.querySelectorAll('.nav-tab').forEach(n=>n.classList.remove('active'));
+  v('tab-'+tab).classList.remove('hidden');
+  document.querySelector(`[data-tab="${tab}"]`).classList.add('active');
+  if(tab==='dashboard') loadDashboard();
+  if(tab==='leads') renderTutores();
+  if(tab==='agendamentos') renderAgendamentos();
+  if(tab==='financeiro'){ renderInvestimentos(); renderGastosGerais(); calcKpisFinanceiro(); }
+  if(tab==='panfletagem') renderPanfletagens();
+  if(tab==='metas') renderMetas();
+  if(tab==='remarketing') renderRemarketing();
+  if(tab==='analises') loadAnalises(anSection.replace('an-',''));
+}
+function switchFin(el,sec){ document.querySelectorAll('.inner-tab').forEach(t=>t.classList.remove('active')); el.classList.add('active'); ['fin-invest','fin-gastos'].forEach(s=>show(s,s===sec)); }
+function switchAn(el,sec){ document.querySelectorAll('.inner-tab').forEach(t=>t.classList.remove('active')); el.classList.add('active'); ['an-fin','an-pets','an-mkt'].forEach(s=>show(s,s===sec)); anSection=sec; loadAnalises(sec.replace('an-','')); }
+
+// ── DASHBOARD ───────────────────────────────────
+function loadDashboard(){
+  v('kpiTutores').textContent = allTutores.filter(t=>t.status==='Ativo').length;
+  const agMes = allAgendamentos.filter(a=>a.data_inicio&&a.data_inicio.startsWith(mesAtual));
+  v('kpiAgendMes').textContent = agMes.length;
+
+  // Faturamento do mês
+  const fatMes = agMes.reduce((s,a)=>s+(a.total_estimado||0),0);
+  const custosMes = allCustosAgend.filter(c=>{
+    const ag=allAgendamentos.find(a=>a.id===c.agendamento_id);
+    return ag&&ag.data_inicio&&ag.data_inicio.startsWith(mesAtual);
+  }).reduce((s,c)=>s+(c.valor||0),0);
+  const investMes = allInvestimentos.filter(i=>i.data&&i.data.startsWith(mesAtual)).reduce((s,i)=>s+(i.valor||0),0);
+  const gastosMes = allGastosGerais.filter(g=>g.data&&g.data.startsWith(mesAtual)).reduce((s,g)=>s+(g.valor||0),0);
+  const lucro = fatMes - custosMes - investMes - gastosMes;
+  v('kpiFaturamento').textContent = fmt(fatMes);
+  v('kpiLucro').textContent = fmt(lucro);
+
+  // Próximos agendamentos
+  const prox = allAgendamentos.filter(a=>a.data_inicio&&a.data_inicio>=hoje&&a.status!=='Cancelado').sort((a,b)=>a.data_inicio.localeCompare(b.data_inicio)).slice(0,5);
+  v('dashProximos').innerHTML = prox.length ? prox.map(a=>`
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--nude)">
+      <div><div style="font-weight:700;font-size:13px">${a.nome_tutor}</div><div class="td-sub">${fmtDate(a.data_inicio)} → ${fmtDate(a.data_fim)}</div></div>
+      <div style="text-align:right"><div style="font-weight:700;color:var(--green)">${fmt(a.total_estimado)}</div><span class="badge badge-blue">${a.bairro||'—'}</span></div>
+    </div>`).join('') : '<div class="empty">Nenhum agendamento futuro</div>';
+
+  // Pendentes de contato
+  const pend = allTutores.filter(t=>t.data_proximo_contato&&t.data_proximo_contato<=hoje&&t.status!=='Inativo').sort((a,b)=>a.data_proximo_contato.localeCompare(b.data_proximo_contato)).slice(0,5);
+  v('dashPendentes').innerHTML = pend.length ? pend.map(t=>`
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--nude)">
+      <div><div style="font-weight:700;font-size:13px">${t.nome}</div><div class="td-sub">${t.telefone}</div></div>
+      <span class="badge ${t.data_proximo_contato<hoje?'badge-red':'badge-orange'}">${t.data_proximo_contato===hoje?'🟡 Hoje':'🔴 Atrasado'}</span>
+    </div>`).join('') : '<div class="empty">✅ Nenhum contato pendente</div>';
+
+  // Gráfico financeiro
+  if(v('cDashFinanceiro')){ try{ Chart.getChart(v('cDashFinanceiro'))?.destroy(); }catch(e){} }
+  if(v('cDashFinanceiro')) new Chart(v('cDashFinanceiro'),{type:'doughnut',data:{labels:['Faturamento','Custos Viagem','Investimento Mkt','Outros Gastos'],datasets:[{data:[fatMes,custosMes,investMes,gastosMes],backgroundColor:['#3D6B4F','#E07B39','#4A7FA5','#8B6252'],hoverOffset:6}]},options:{responsive:true,plugins:{legend:{position:'right',labels:{font:{family:'Nunito',size:11},boxWidth:12}}}}});
+
+  // Gráfico pets
+  const tipoPetCount={};
+  allPets.forEach(p=>{ if(p.tipo) tipoPetCount[p.tipo]=(tipoPetCount[p.tipo]||0)+1; });
+  if(v('cDashPets')){ try{ Chart.getChart(v('cDashPets'))?.destroy(); }catch(e){} }
+  if(v('cDashPets')) new Chart(v('cDashPets'),{type:'doughnut',data:{labels:Object.keys(tipoPetCount),datasets:[{data:Object.values(tipoPetCount),backgroundColor:COLORS,hoverOffset:6}]},options:{responsive:true,plugins:{legend:{position:'right',labels:{font:{family:'Nunito',size:11},boxWidth:12}}}}});
+}
+
+// ── TUTORES ─────────────────────────────────────
+function renderTutores(){
+  const q=(v('searchTutores').value||'').toLowerCase();
+  const fSt=v('filtroStatusTutor').value;
+  let lista=allTutores.filter(t=>{
+    if(fSt&&t.status!==fSt) return false;
+    if(q&&!t.nome?.toLowerCase().includes(q)&&!t.telefone?.toLowerCase().includes(q)) return false;
+    return true;
+  });
+  const meusPets=id=>allPets.filter(p=>p.tutor_id===id);
+  const petEmoji={Cão:'🐶',Gato:'🐱',Ave:'🦜',Roedor:'🐹'};
+  v('tutoresBody').innerHTML = lista.length ? lista.map(t=>{
+    const pets=meusPets(t.id);
+    const prox=t.data_proximo_contato;
+    let badge='<span class="badge badge-gray">—</span>';
+    if(prox){ if(prox<hoje) badge='<span class="badge badge-red">🔴 Atrasado</span>'; else if(prox===hoje) badge='<span class="badge badge-orange">🟡 Hoje</span>'; else if(prox===addDays(hoje,1)) badge='<span class="badge badge-blue">🔵 Amanhã</span>'; else badge='<span class="badge badge-gray">⚪ Em dia</span>'; }
+    const statusCor={Ativo:'badge-green',Inativo:'badge-gray',Prospecto:'badge-blue'}[t.status]||'badge-gray';
+    return `<tr>
+      <td><strong>${t.nome}</strong><div class="td-sub">${t.telefone}</div></td>
+      <td><div class="pet-list">${pets.map(p=>`<span class="pet-chip">${petEmoji[p.tipo]||'🐾'} ${p.nome}</span>`).join('')||'—'}</div></td>
+      <td>${t.bairro||t.bairro_outro||'—'}</td>
+      <td style="font-size:12px">${[t.instagram?'📸 '+t.instagram:'',t.facebook?'👥 '+t.facebook:''].filter(Boolean).join('<br>')||'—'}</td>
+      <td><span class="badge ${statusCor}">${t.status}</span></td>
+      <td>${badge}</td>
+      <td>
+        <button class="action-btn" onclick="verTutor('${t.id}')" title="Ver">👁</button>
+        <button class="action-btn" onclick="abrirTentativaTutor('${t.id}')" title="Registrar contato">📞</button>
+        <button class="action-btn" onclick="editarTutor('${t.id}')" title="Editar">✏️</button>
+        <button class="action-btn" onclick="confirmarDelete('tutores_pets','${t.id}',loadAll,renderTutores)" title="Excluir">🗑</button>
+      </td>
+    </tr>`;
+  }).join('') : '<tr><td colspan="7"><div class="empty">🐾 Nenhum tutor encontrado</div></td></tr>';
+}
+
+function novoTutor(){
+  v('tId').value=''; v('mTutorTitle').textContent='🐾 Novo Tutor';
+  ['tNome','tTel','tTel2','tInsta','tFacebook','tBairroOutro','tObs','tEmergNome','tEmergTel','tEmergRelacao'].forEach(id=>{const el=v(id);if(el)el.value='';});
+  v('tCidade').value='Joinville'; v('tStatus').value='Prospecto'; v('tProxContato').value='';
+  petForms=[]; v('petsFormContainer').innerHTML=''; adicionarPetForm();
+  toggleBairroTutor(); openModal('mTutor');
+}
+
+function adicionarPetForm(pet=null){
+  const idx=petForms.length;
+  petForms.push({id:pet?.id||null});
+  const tipos=['Cão','Gato','Ave','Roedor'];
+  const div=document.createElement('div');
+  div.className='mini-card'; div.id='petForm_'+idx;
+  div.innerHTML=`
+    <div class="mini-card-title">
+      🐾 Pet ${idx+1}
+      <button class="btn btn-secondary btn-sm" onclick="removerPetForm(${idx})" style="padding:3px 8px;font-size:11px">✕ Remover</button>
+    </div>
+    <input type="hidden" id="pf_id_${idx}" value="${pet?.id||''}">
+    <div class="form-grid">
+      <div class="fg"><label>Tipo</label>
+        <select class="fs" id="pf_tipo_${idx}">
+          ${tipos.map(t=>`<option ${pet?.tipo===t?'selected':''}>${t}</option>`).join('')}
+        </select>
+      </div>
+      <div class="fg"><label>Nome</label><input type="text" class="fi" id="pf_nome_${idx}" value="${pet?.nome||''}"></div>
+      <div class="fg"><label>Raça</label><input type="text" class="fi" id="pf_raca_${idx}" value="${pet?.raca||''}"></div>
+      <div class="fg"><label>Data de Aniversário</label><input type="date" class="fi" id="pf_nasc_${idx}" value="${pet?.data_nascimento||''}" onchange="calcIdade(${idx})"></div>
+      <div class="fg"><label>Idade</label><input type="text" class="fi" id="pf_idade_${idx}" value="${pet?.data_nascimento?calcIdadeStr(pet.data_nascimento):''}" readonly style="background:var(--cream)"></div>
+      <div class="fg"><label>Toma medicação contínua?</label>
+        <select class="fs" id="pf_med_${idx}" onchange="toggleMedPet(${idx})">
+          <option value="nao" ${!pet?.medicacao?'selected':''}>Não</option>
+          <option value="sim" ${pet?.medicacao?'selected':''}>Sim</option>
+        </select>
+      </div>
+      <div class="fg full hidden" id="pf_medWrap_${idx}"><label>Qual medicação?</label><input type="text" class="fi" id="pf_medDesc_${idx}" value="${pet?.medicacao||''}"></div>
+      <div class="fg full"><label>Observações</label><textarea class="ft" id="pf_obs_${idx}" style="min-height:50px">${pet?.observacoes||''}</textarea></div>
+    </div>`;
+  v('petsFormContainer').appendChild(div);
+  if(pet?.medicacao) show('pf_medWrap_'+idx, true);
+}
+
+function removerPetForm(idx){ v('petForm_'+idx)?.remove(); petForms[idx]=null; }
+function toggleMedPet(idx){ show('pf_medWrap_'+idx, v('pf_med_'+idx).value==='sim'); }
+function calcIdade(idx){ const val=v('pf_nasc_'+idx).value; if(val) v('pf_idade_'+idx).value=calcIdadeStr(val); }
+function calcIdadeStr(nasc){
+  if(!nasc) return '';
+  const n=new Date(nasc+'T12:00:00'), t=new Date(hoje+'T12:00:00');
+  let anos=t.getFullYear()-n.getFullYear();
+  if(t<new Date((t.getFullYear())+nasc.slice(4)+'T12:00:00')) anos--;
+  return anos<1 ? 'Menos de 1 ano' : anos+' ano'+(anos>1?'s':'');
+}
+
+function editarTutor(id){
+  const t=allTutores.find(x=>x.id===id); if(!t) return;
+  v('tId').value=id; v('mTutorTitle').textContent='✏️ Editar Tutor';
+  v('tNome').value=t.nome||''; v('tTel').value=t.telefone||''; v('tTel2').value=t.telefone2||'';
+  v('tInsta').value=t.instagram||''; v('tFacebook').value=t.facebook||'';
+  v('tCidade').value=t.cidade||'Joinville';
+  v('tBairroJoin').value=t.bairro||'América'; v('tBairroOutro').value=t.bairro_outro||'';
+  v('tOrigem').value=t.origem||'Instagram'; v('tStatus').value=t.status||'Prospecto';
+  v('tProxContato').value=t.data_proximo_contato||''; v('tObs').value=t.observacoes||'';
+  v('tEmergNome').value=t.emerg_nome||''; v('tEmergTel').value=t.emerg_tel||''; v('tEmergRelacao').value=t.emerg_relacao||'';
+  toggleBairroTutor();
+  petForms=[]; v('petsFormContainer').innerHTML='';
+  const meusPets=allPets.filter(p=>p.tutor_id===id);
+  if(meusPets.length) meusPets.forEach(p=>adicionarPetForm(p));
+  else adicionarPetForm();
+  openModal('mTutor');
+}
+
+async function salvarTutor(){
+  const nome=v('tNome').value.trim(); const tel=v('tTel').value.trim();
+  if(!nome||!tel){ toast('Nome e telefone são obrigatórios!',false); return; }
+  const bairro=v('tCidade').value==='Joinville'?v('tBairroJoin').value:null;
+  const bairro_outro=v('tCidade').value!=='Joinville'?v('tBairroOutro').value||null:null;
+  const payload={nome,telefone:tel,telefone2:v('tTel2').value||null,instagram:v('tInsta').value||null,facebook:v('tFacebook').value||null,cidade:v('tCidade').value,bairro,bairro_outro,origem:v('tOrigem').value,status:v('tStatus').value,data_proximo_contato:v('tProxContato').value||null,observacoes:v('tObs').value||null,emerg_nome:v('tEmergNome').value||null,emerg_tel:v('tEmergTel').value||null,emerg_relacao:v('tEmergRelacao').value||null};
+  const editId=v('tId').value;
+  let err, tutorId=editId;
+  if(editId){ ({error:err}=await sb.from('tutores_pets').update(payload).eq('id',editId)); }
+  else{ const {data:nd,error:ei}=await sb.from('tutores_pets').insert([payload]).select(); err=ei; if(!err&&nd) tutorId=nd[0].id; }
+  if(err){ toast('Erro: '+err.message,false); return; }
+  // Salvar pets
+  for(let i=0;i<petForms.length;i++){
+    const pf=petForms[i]; if(!pf) continue;
+    const tipo=v('pf_tipo_'+i)?.value; const nome=v('pf_nome_'+i)?.value.trim();
+    if(!tipo||!nome) continue;
+    const pp={tutor_id:tutorId,tipo,nome,raca:v('pf_raca_'+i)?.value||null,data_nascimento:v('pf_nasc_'+i)?.value||null,medicacao:v('pf_med_'+i)?.value==='sim'?v('pf_medDesc_'+i)?.value||null:null,observacoes:v('pf_obs_'+i)?.value||null};
+    const pid=v('pf_id_'+i)?.value;
+    if(pid) await sb.from('pets').update(pp).eq('id',pid);
+    else await sb.from('pets').insert([pp]);
+  }
+  toast(editId?'Tutor atualizado!':'Tutor cadastrado! 🐾'); closeModal('mTutor');
+  await loadAll(); renderTutores(); loadDashboard();
+}
+
+function verTutor(id){
+  const t=allTutores.find(x=>x.id===id); if(!t) return;
+  const pets=allPets.filter(p=>p.tutor_id===id);
+  const tentativas=allTentativasTutor.filter(x=>x.tutor_id===id).sort((a,b)=>b.data_contato.localeCompare(a.data_contato));
+  const petEmoji={Cão:'🐶',Gato:'🐱',Ave:'🦜',Roedor:'🐹'};
+  v('mVerTutorTitle').textContent=t.nome;
+  v('mVerTutorBody').innerHTML=`
+    <div class="grid-2 mb16">
+      <div><div style="font-size:11px;font-weight:700;color:var(--text-lt);text-transform:uppercase;margin-bottom:4px">CONTATO</div>
+        <div style="font-weight:700;font-size:15px">${t.telefone}</div>
+        ${t.telefone2?`<div class="td-sub">${t.telefone2}</div>`:''}
+        ${t.instagram?`<div class="td-sub">📸 ${t.instagram}</div>`:''}
+        ${t.facebook?`<div class="td-sub">👥 ${t.facebook}</div>`:''}
+      </div>
+      <div><div style="font-size:11px;font-weight:700;color:var(--text-lt);text-transform:uppercase;margin-bottom:4px">STATUS</div>
+        <span class="badge ${t.status==='Ativo'?'badge-green':t.status==='Inativo'?'badge-gray':'badge-blue'}">${t.status}</span>
+        ${t.data_proximo_contato?`<div class="td-sub" style="margin-top:6px">Próx. contato: ${fmtDate(t.data_proximo_contato)}</div>`:''}
+      </div>
+    </div>
+    <div style="font-size:11px;font-weight:700;color:var(--text-lt);text-transform:uppercase;margin-bottom:8px">🐾 PETS</div>
+    ${pets.length?pets.map(p=>`
+      <div class="mini-card" style="margin-bottom:8px">
+        <div style="font-weight:700;color:var(--brown)">${petEmoji[p.tipo]||'🐾'} ${p.nome} <span class="badge badge-gray" style="font-size:10px">${p.tipo}</span></div>
+        ${p.raca?`<div class="td-sub">Raça: ${p.raca}</div>`:''}
+        ${p.data_nascimento?`<div class="td-sub">🎂 ${fmtDate(p.data_nascimento)} (${calcIdadeStr(p.data_nascimento)})</div>`:''}
+        ${p.medicacao?`<div class="td-sub" style="color:var(--orange)">💊 ${p.medicacao}</div>`:''}
+        ${p.observacoes?`<div class="td-sub">${p.observacoes}</div>`:''}
+      </div>`).join(''):'<div class="td-sub">Nenhum pet cadastrado</div>'}
+    ${t.emerg_nome?`<hr class="section-sep"><div style="font-size:11px;font-weight:700;color:var(--text-lt);text-transform:uppercase;margin-bottom:6px">🚨 EMERGÊNCIA</div><div style="font-size:13px"><strong>${t.emerg_nome}</strong> · ${t.emerg_relacao||''}<br>${t.emerg_tel}</div>`:''}
+    <hr class="section-sep">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <div style="font-size:11px;font-weight:700;color:var(--text-lt);text-transform:uppercase">📞 HISTÓRICO DE CONTATOS</div>
+      <button class="btn btn-secondary btn-sm" onclick="abrirTentativaTutor('${id}')">+ Registrar Contato</button>
+    </div>
+    <div class="timeline">
+      ${tentativas.length?tentativas.map(tt=>`
+        <div class="tl-item">
+          <div class="tl-dot">📞</div>
+          <div class="tl-content">
+            <div style="display:flex;justify-content:space-between">
+              <div class="tl-date">${fmtDate(tt.data_contato)}${tt.horario?` às ${tt.horario}`:''} · ${tt.canal} · ${tt.numero_tentativa}ª vez</div>
+              <div>
+                <button onclick="editarTentativaTutor('${tt.id}','${id}')" style="background:none;border:none;cursor:pointer;font-size:12px">✏️</button>
+                <button onclick="excluirTentativaTutor('${tt.id}','${id}')" style="background:none;border:none;cursor:pointer;font-size:12px">🗑</button>
+              </div>
+            </div>
+            <div class="tl-text">${tt.observacao||''}</div>
+            <span class="badge ${tt.resultado?.includes('Atendeu')||tt.resultado?.includes('Agendou')?'badge-green':'badge-gray'}">${tt.resultado||''}</span>
+          </div>
+        </div>`).join(''):'<div class="empty" style="padding:16px">Nenhum contato registrado ainda</div>'}
+    </div>`;
+  v('btnEditarTutor').onclick=()=>{ closeModal('mVerTutor'); editarTutor(id); };
+  openModal('mVerTutor');
+}
+
+// ── TENTATIVAS TUTOR ────────────────────────────
+function abrirTentativaTutor(tutorId){
+  const t=allTutores.find(x=>x.id===tutorId);
+  v('ttLeadId').value=tutorId; v('ttEditId').value='';
+  v('ttData').value=hoje; v('ttHorario').value=''; v('ttCanal').value='WhatsApp';
+  v('ttResultado').value='Não respondeu'; v('ttObs').value=''; v('ttProxContato').value='';
+  v('ttNomeLabel').textContent=t?`👤 ${t.nome} · ${t.telefone}`:'';
+  v('mTentTutorTitle').textContent='📞 Registrar Contato';
+  v('ttBtnSalvar').textContent='Registrar';
+  toggleProxContatoTutor();
+  closeModal('mVerTutor'); openModal('mTentativaTutor');
+}
+async function editarTentativaTutor(tentId, tutorId){
+  const {data:tt}=await sb.from('tentativas_tutor').select('*').eq('id',tentId).single();
+  if(!tt) return;
+  const t=allTutores.find(x=>x.id===tutorId);
+  v('ttLeadId').value=tutorId; v('ttEditId').value=tentId;
+  v('ttData').value=tt.data_contato||hoje; v('ttHorario').value=tt.horario||'';
+  v('ttCanal').value=tt.canal||'WhatsApp'; v('ttResultado').value=tt.resultado||'Não respondeu';
+  v('ttObs').value=tt.observacao||''; v('ttProxContato').value='';
+  v('ttNomeLabel').textContent=t?`👤 ${t.nome}` :'';
+  v('mTentTutorTitle').textContent='✏️ Editar Contato'; v('ttBtnSalvar').textContent='Salvar';
+  toggleProxContatoTutor(); closeModal('mVerTutor'); openModal('mTentativaTutor');
+}
+async function salvarTentativaTutor(){
+  const tutorId=v('ttLeadId').value; const editId=v('ttEditId').value;
+  const payload={data_contato:v('ttData').value,horario:v('ttHorario').value||null,canal:v('ttCanal').value,resultado:v('ttResultado').value,observacao:v('ttObs').value||null};
+  let err;
+  if(editId){ ({error:err}=await sb.from('tentativas_tutor').update(payload).eq('id',editId)); }
+  else{
+    const {data:ex}=await sb.from('tentativas_tutor').select('id').eq('tutor_id',tutorId);
+    ({error:err}=await sb.from('tentativas_tutor').insert([{...payload,tutor_id:tutorId,numero_tentativa:(ex||[]).length+1}]));
+  }
+  if(err){ toast('Erro: '+err.message,false); return; }
+  const prox=v('ttProxContato').value;
+  if(prox) await sb.from('tutores_pets').update({data_proximo_contato:prox}).eq('id',tutorId);
+  toast(editId?'Contato atualizado!':'Contato registrado!');
+  closeModal('mTentativaTutor'); await loadAll(); verTutor(tutorId);
+}
+async function excluirTentativaTutor(tentId,tutorId){
+  confirmarDelete('tentativas_tutor',tentId,async()=>{ await loadAll(); verTutor(tutorId); });
+}
+
+// ── AGENDAMENTOS ────────────────────────────────
+function filtroAgend(el,val){ document.querySelectorAll('.filter-chip').forEach(c=>c.classList.remove('active')); el.classList.add('active'); renderAgendamentos(val); }
+function renderAgendamentos(filtro=''){
+  let lista=allAgendamentos.filter(a=>!filtro||a.status===filtro);
+  v('agendBody').innerHTML=lista.length?lista.map(a=>{
+    const dias=calcDiasCount(a.data_inicio,a.data_fim);
+    const custos=allCustosAgend.filter(c=>c.agendamento_id===a.id).reduce((s,c)=>s+(c.valor||0),0);
+    const statusCor={Confirmado:'badge-green',Pendente:'badge-orange',Concluído:'badge-blue',Cancelado:'badge-red'}[a.status]||'badge-gray';
+    const pets=(a.pets_json||[]).map(p=>`<span class="pet-chip" style="font-size:11px">${p.nome}</span>`).join(' ')||'—';
+    return `<tr>
+      <td><strong>${a.nome_tutor}</strong><div class="td-sub">${a.telefone_tutor||''}</div></td>
+      <td><div class="pet-list">${pets}</div></td>
+      <td>${fmtDate(a.data_inicio)} → ${fmtDate(a.data_fim)}</td>
+      <td><strong>${dias}</strong></td>
+      <td>${fmt(a.valor_visita)}</td>
+      <td><strong style="color:var(--green)">${fmt(a.total_estimado)}</strong>${custos?`<div class="td-sub">Custos: ${fmt(custos)}</div>`:''}</td>
+      <td>${a.bairro||'—'}</td>
+      <td><span class="badge ${statusCor}">${a.status}</span></td>
+      <td>
+        <button class="action-btn" onclick="verAgendamento('${a.id}')" title="Ver">👁</button>
+        <button class="action-btn" onclick="editarAgendamento('${a.id}')" title="Editar">✏️</button>
+        <button class="action-btn" onclick="confirmarDelete('agendamentos_pets','${a.id}',loadAll,renderAgendamentos)" title="Excluir">🗑</button>
+      </td>
+    </tr>`;
+  }).join(''):'<tr><td colspan="9"><div class="empty">📅 Nenhum agendamento encontrado</div></td></tr>';
+}
+function calcDiasCount(ini,fim){
+  if(!ini||!fim) return 0;
+  const a=new Date(ini+'T12:00:00'),b=new Date(fim+'T12:00:00');
+  return Math.max(0,Math.round((b-a)/(1000*60*60*24))+1);
+}
+function calcDias(){
+  const ini=v('aInicio').value, fim=v('aFim').value;
+  if(ini&&fim){ const d=calcDiasCount(ini,fim); v('aDias').value=d+' dia'+(d!==1?'s':''); calcTotal(); }
+}
+function calcTotal(){
+  const dias=calcDiasCount(v('aInicio').value,v('aFim').value);
+  const vv=Number(v('aValorVisita').value)||0;
+  const vpd=Number(v('aVisitasDia').value)||1;
+  const total=dias*vv*vpd;
+  v('aTotal').value=total?'R$ '+total.toLocaleString('pt-BR',{minimumFractionDigits:2}):'';
+}
+
+function novoAgendamento(){
+  v('aId').value=''; v('mAgendTitle').textContent='📅 Novo Agendamento';
+  ['aNomeTutor','aTelTutor','aDias','aTotal','aObs','aBairro'].forEach(id=>{const el=v(id);if(el)el.value='';});
+  v('aInicio').value=hoje; v('aFim').value=hoje; v('aValorVisita').value=''; v('aVisitasDia').value=1;
+  v('aStatus').value='Pendente'; v('aCidade').value='Joinville'; v('aHorario').value='';
+  petAgendForms=[]; v('petsAgendContainer').innerHTML='';
+  // Popular datalist tutores
+  v('tutorList').innerHTML=allTutores.map(t=>`<option value="${t.nome}">`).join('');
+  openModal('mAgendamento');
+}
+
+function autocompleteTutor(){
+  const nome=(v('aNomeTutor').value||'').trim().toLowerCase();
+  const t=allTutores.find(x=>x.nome.toLowerCase()===nome);
+  if(t){
+    v('aTelTutor').value=t.telefone||'';
+    v('aBairro').value=t.bairro||t.bairro_outro||'';
+    // Pre-preencher pets
+    petAgendForms=[]; v('petsAgendContainer').innerHTML='';
+    allPets.filter(p=>p.tutor_id===t.id).forEach(p=>adicionarPetAgend(p));
+  }
+}
+
+function adicionarPetAgend(pet=null){
+  const idx=petAgendForms.length; petAgendForms.push({});
+  const div=document.createElement('div'); div.className='mini-card'; div.id='paForm_'+idx;
+  div.innerHTML=`
+    <div class="mini-card-title">🐾 Pet ${idx+1} <button class="btn btn-secondary btn-sm" onclick="v('paForm_${idx}').remove();petAgendForms[${idx}]=null;" style="padding:3px 8px;font-size:11px">✕</button></div>
+    <div class="form-grid">
+      <div class="fg"><label>Tipo</label><select class="fs" id="pa_tipo_${idx}"><option ${pet?.tipo==='Cão'?'selected':''}>Cão</option><option ${pet?.tipo==='Gato'?'selected':''}>Gato</option><option ${pet?.tipo==='Ave'?'selected':''}>Ave</option><option ${pet?.tipo==='Roedor'?'selected':''}>Roedor</option></select></div>
+      <div class="fg"><label>Nome</label><input type="text" class="fi" id="pa_nome_${idx}" value="${pet?.nome||''}"></div>
+      <div class="fg"><label>Raça</label><input type="text" class="fi" id="pa_raca_${idx}" value="${pet?.raca||''}"></div>
+      <div class="fg full"><label>Obs.</label><textarea class="ft" id="pa_obs_${idx}" style="min-height:40px">${pet?.observacoes||''}</textarea></div>
+    </div>`;
+  v('petsAgendContainer').appendChild(div);
+}
+
+function editarAgendamento(id){
+  const a=allAgendamentos.find(x=>x.id===id); if(!a) return;
+  v('aId').value=id; v('mAgendTitle').textContent='✏️ Editar Agendamento';
+  v('aNomeTutor').value=a.nome_tutor||''; v('aTelTutor').value=a.telefone_tutor||'';
+  v('aInicio').value=a.data_inicio||''; v('aFim').value=a.data_fim||'';
+  v('aValorVisita').value=a.valor_visita||''; v('aVisitasDia').value=a.visitas_dia||1;
+  v('aStatus').value=a.status||'Pendente'; v('aCidade').value=a.cidade||'Joinville';
+  v('aBairro').value=a.bairro||''; v('aObs').value=a.observacoes||'';
+  v('aHorario').value=a.horario||'';
+  calcDias();
+  petAgendForms=[]; v('petsAgendContainer').innerHTML='';
+  (a.pets_json||[]).forEach(p=>adicionarPetAgend(p));
+  v('tutorList').innerHTML=allTutores.map(t=>`<option value="${t.nome}">`).join('');
+  openModal('mAgendamento');
+}
+
+async function salvarAgendamento(){
+  const nomeTutor=v('aNomeTutor').value.trim();
+  if(!nomeTutor||!v('aInicio').value||!v('aFim').value){ toast('Preencha tutor e período!',false); return; }
+  const dias=calcDiasCount(v('aInicio').value,v('aFim').value);
+  const vv=Number(v('aValorVisita').value)||0;
+  const vpd=Number(v('aVisitasDia').value)||1;
+  const pets_json=petAgendForms.filter(Boolean).map((_,i)=>({tipo:v('pa_tipo_'+i)?.value,nome:v('pa_nome_'+i)?.value||'',raca:v('pa_raca_'+i)?.value||'',observacoes:v('pa_obs_'+i)?.value||''})).filter(p=>p.nome);
+  const payload={nome_tutor:nomeTutor,telefone_tutor:v('aTelTutor').value||null,data_inicio:v('aInicio').value,data_fim:v('aFim').value,dias,valor_visita:vv,visitas_dia:vpd,total_estimado:dias*vv*vpd,status:v('aStatus').value,cidade:v('aCidade').value,bairro:v('aBairro').value||null,observacoes:v('aObs').value||null,horario:v('aHorario').value||null,pets_json};
+  const editId=v('aId').value;
+  let err;
+  if(editId) ({error:err}=await sb.from('agendamentos_pets').update(payload).eq('id',editId));
+  else ({error:err}=await sb.from('agendamentos_pets').insert([payload]));
+  if(err){ toast('Erro: '+err.message,false); return; }
+  toast(editId?'Agendamento atualizado!':'Agendamento salvo! 📅'); closeModal('mAgendamento');
+  await loadAll(); renderAgendamentos(); loadDashboard();
+}
+
+function verAgendamento(id){
+  const a=allAgendamentos.find(x=>x.id===id); if(!a) return;
+  const custos=allCustosAgend.filter(c=>c.agendamento_id===id);
+  const totalCustos=custos.reduce((s,c)=>s+(c.valor||0),0);
+  const lucro=(a.total_estimado||0)-totalCustos;
+  v('mVerAgendTitle').textContent=`📅 ${a.nome_tutor}`;
+  v('mVerAgendBody').innerHTML=`
+    <div class="grid-2 mb16">
+      <div><div class="card-title">📅 Período</div><div style="font-size:18px;font-weight:700;color:var(--brown)">${fmtDate(a.data_inicio)} → ${fmtDate(a.data_fim)}</div><div class="td-sub">${a.dias} dias · ${a.visitas_dia||1} visita(s)/dia · ${a.horario||''}</div></div>
+      <div><div class="card-title">💰 Financeiro</div><div style="font-size:15px;font-weight:700;color:var(--green)">Faturamento: ${fmt(a.total_estimado)}</div><div class="td-sub">Custos: ${fmt(totalCustos)}</div><div style="font-weight:700;color:${lucro>=0?'var(--green)':'#C0392B'}">Lucro: ${fmt(lucro)}</div></div>
+    </div>
+    <div class="card-title">🐾 Pets</div>
+    <div class="pet-list mb16">${(a.pets_json||[]).map(p=>`<span class="pet-chip">🐾 ${p.nome} (${p.tipo}${p.raca?', '+p.raca:''})</span>`).join('')||'Nenhum pet registrado'}</div>
+    <hr class="section-sep">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <div class="card-title" style="margin-bottom:0">🧾 Custos Registrados</div>
+      <button class="btn btn-secondary btn-sm" onclick="abrirCustoAgend('${id}')">+ Registrar Custo</button>
+    </div>
+    <div class="timeline">
+      ${custos.length?custos.map(c=>`
+        <div class="tl-item">
+          <div class="tl-dot" style="background:var(--orange)">💸</div>
+          <div class="tl-content">
+            <div style="display:flex;justify-content:space-between">
+              <div class="tl-date">${fmtDate(c.data)} · ${c.motivo}${c.motivo_outro?' ('+c.motivo_outro+')':''}</div>
+              <div><button onclick="editarCustoAgend('${c.id}','${id}')" style="background:none;border:none;cursor:pointer;font-size:12px">✏️</button><button onclick="excluirCustoAgend('${c.id}','${id}')" style="background:none;border:none;cursor:pointer;font-size:12px">🗑</button></div>
+            </div>
+            <div style="font-weight:700;color:var(--orange)">${fmt(c.valor)}</div>
+            ${c.observacao?`<div class="tl-text">${c.observacao}</div>`:''}
+          </div>
+        </div>`).join(''):'<div class="empty" style="padding:12px">Nenhum custo registrado</div>'}
+    </div>`;
+  v('btnEditarAgend').onclick=()=>{ closeModal('mVerAgend'); editarAgendamento(id); };
+  openModal('mVerAgend');
+}
+
+// ── CUSTOS AGENDAMENTO ──────────────────────────
+function abrirCustoAgend(agendId){
+  v('caAgendId').value=agendId; v('caEditId').value='';
+  v('caData').value=hoje; v('caValor').value=''; v('caMotivo').value='Uber';
+  v('caOutro').value=''; v('caObs').value='';
+  v('caBtnSalvar').textContent='Registrar Custo';
+  toggleCaOutro(); closeModal('mVerAgend'); openModal('mCustoAgend');
+}
+async function editarCustoAgend(custoId, agendId){
+  const {data:c}=await sb.from('custos_agendamento').select('*').eq('id',custoId).single();
+  if(!c) return;
+  v('caAgendId').value=agendId; v('caEditId').value=custoId;
+  v('caData').value=c.data||hoje; v('caValor').value=c.valor||'';
+  v('caMotivo').value=c.motivo||'Uber'; v('caOutro').value=c.motivo_outro||''; v('caObs').value=c.observacao||'';
+  v('caBtnSalvar').textContent='Salvar Alterações';
+  toggleCaOutro(); closeModal('mVerAgend'); openModal('mCustoAgend');
+}
+async function salvarCustoAgend(){
+  const agendId=v('caAgendId').value; const editId=v('caEditId').value;
+  const val=Number(v('caValor').value);
+  if(!val){ toast('Informe o valor!',false); return; }
+  const payload={agendamento_id:agendId,data:v('caData').value,valor:val,motivo:v('caMotivo').value,motivo_outro:v('caMotivo').value==='Outro'?v('caOutro').value||null:null,observacao:v('caObs').value||null};
+  let err;
+  if(editId) ({error:err}=await sb.from('custos_agendamento').update(payload).eq('id',editId));
+  else ({error:err}=await sb.from('custos_agendamento').insert([payload]));
+  if(err){ toast('Erro: '+err.message,false); return; }
+  toast(editId?'Custo atualizado!':'Custo registrado!'); closeModal('mCustoAgend');
+  await loadAll(); verAgendamento(agendId);
+}
+async function excluirCustoAgend(custoId,agendId){ confirmarDelete('custos_agendamento',custoId,async()=>{ await loadAll(); verAgendamento(agendId); }); }
+
+// ── FINANCEIRO ──────────────────────────────────
+function calcKpisFinanceiro(){
+  const fat=allAgendamentos.filter(a=>a.data_inicio&&a.data_inicio.startsWith(mesAtual)).reduce((s,a)=>s+(a.total_estimado||0),0);
+  const inv=allInvestimentos.filter(i=>i.data&&i.data.startsWith(mesAtual)).reduce((s,i)=>s+(i.valor||0),0);
+  const cust=allCustosAgend.reduce((s,c)=>s+(c.valor||0),0);
+  const gg=allGastosGerais.filter(g=>g.data&&g.data.startsWith(mesAtual)).reduce((s,g)=>s+(g.valor||0),0);
+  v('kpiFatMes').textContent=fmt(fat); v('kpiInvest').textContent=fmt(inv);
+  v('kpiCustos').textContent=fmt(cust+gg); v('kpiLucroFin').textContent=fmt(fat-inv-cust-gg);
+  v('kpiFatSub').textContent=mesAtual;
+}
+
+function renderInvestimentos(){
+  v('investBody').innerHTML=allInvestimentos.length?allInvestimentos.map(i=>`
+    <tr><td>${fmtDate(i.data)}</td><td>${i.plataforma||'—'}</td><td><strong style="color:var(--orange)">${fmt(i.valor)}</strong></td><td style="font-size:12px">${i.observacao||'—'}</td>
+    <td><button class="action-btn" onclick="confirmarDelete('investimentos_mkt','${i.id}',loadAll,()=>{renderInvestimentos();calcKpisFinanceiro()})">🗑</button></td></tr>`).join('')
+  :'<tr><td colspan="5"><div class="empty">Nenhum investimento registrado</div></td></tr>';
+}
+
+function renderGastosGerais(){
+  v('gastosBody').innerHTML=allGastosGerais.length?allGastosGerais.map(g=>`
+    <tr><td>${fmtDate(g.data)}</td><td><span class="badge badge-brown">${g.categoria||'—'}</span></td><td style="font-size:12px">${g.descricao||'—'}</td><td><strong style="color:var(--orange)">${fmt(g.valor)}</strong></td>
+    <td><button class="action-btn" onclick="confirmarDelete('gastos_gerais_pet','${g.id}',loadAll,()=>{renderGastosGerais();calcKpisFinanceiro()})">🗑</button></td></tr>`).join('')
+  :'<tr><td colspan="5"><div class="empty">Nenhum gasto registrado</div></td></tr>';
+}
+
+function novoInvestimento(){ ['invId','invValor','invObs'].forEach(id=>v(id)&&(v(id).value='')); v('invData').value=hoje; v('invPlat').value='Instagram'; openModal('mInvestimento'); }
+async function salvarInvestimento(){
+  const val=Number(v('invValor').value); if(!val){ toast('Informe o valor!',false); return; }
+  const {error}=await sb.from('investimentos_mkt').insert([{data:v('invData').value,valor:val,plataforma:v('invPlat').value,observacao:v('invObs').value||null}]);
+  if(error){ toast('Erro: '+error.message,false); return; }
+  toast('Investimento registrado!'); closeModal('mInvestimento'); await loadAll(); renderInvestimentos(); calcKpisFinanceiro();
+}
+
+function novoGastoGeral(){ ['ggId','ggValor','ggDesc'].forEach(id=>v(id)&&(v(id).value='')); v('ggData').value=hoje; openModal('mGastoGeral'); }
+async function salvarGastoGeral(){
+  const val=Number(v('ggValor').value); if(!val){ toast('Informe o valor!',false); return; }
+  const {error}=await sb.from('gastos_gerais_pet').insert([{data:v('ggData').value,valor:val,categoria:v('ggCategoria').value,descricao:v('ggDesc').value||null}]);
+  if(error){ toast('Erro: '+error.message,false); return; }
+  toast('Gasto registrado!'); closeModal('mGastoGeral'); await loadAll(); renderGastosGerais(); calcKpisFinanceiro();
+}
+
+// ── PANFLETAGEM ─────────────────────────────────
+function renderPanfletagens(){
+  v('panfBody').innerHTML=allPanfletagens.length?allPanfletagens.map(p=>`
+    <tr><td>${fmtDate(p.data)}</td><td>${p.bairro||'—'}</td><td>${p.predio==='sim'?`✅ ${p.nome_predio||'Sim'}`:'Não'}</td><td>${p.quantidade||'—'}</td><td style="font-size:12px">${p.observacoes||'—'}</td>
+    <td><button class="action-btn" onclick="confirmarDelete('panfletagens_pet','${p.id}',loadAll,renderPanfletagens)">🗑</button></td></tr>`).join('')
+  :'<tr><td colspan="6"><div class="empty">Nenhuma panfletagem registrada</div></td></tr>';
+}
+
+function novaPanfletagem(){ ['pId','pQtd','pObs','pNomePredio'].forEach(id=>v(id)&&(v(id).value='')); v('pData').value=hoje; v('pPredio').value='nao'; togglePredio(); openModal('mPanfletagem'); }
+async function salvarPanfletagem(){
+  const {error}=await sb.from('panfletagens_pet').insert([{data:v('pData').value,bairro:v('pBairro').value,quantidade:Number(v('pQtd').value)||null,predio:v('pPredio').value,nome_predio:v('pPredio').value==='sim'?v('pNomePredio').value||null:null,observacoes:v('pObs').value||null}]);
+  if(error){ toast('Erro: '+error.message,false); return; }
+  toast('Panfletagem registrada!'); closeModal('mPanfletagem'); await loadAll(); renderPanfletagens();
+}
+
+// ── METAS ───────────────────────────────────────
+function renderMetas(){
+  const mesAno=mesAtual;
+  const meta=allMetas.find(m=>m.mes===mesAno)||{};
+  const agendMes=allAgendamentos.filter(a=>a.data_inicio&&a.data_inicio.startsWith(mesAno)).length;
+  const panfMes=allPanfletagens.filter(p=>p.data&&p.data.startsWith(mesAno)).reduce((s,p)=>s+(p.quantidade||0),0);
+  function bar(val,meta){ const pct=meta?Math.min(100,Math.round(val/meta*100)):0; const cor=pct>=100?'var(--green)':pct>=60?'var(--orange)':'#C0392B'; return `<div style="display:flex;align-items:center;gap:10px"><div style="flex:1;background:var(--nude);border-radius:10px;height:10px"><div style="width:${pct}%;background:${cor};height:10px;border-radius:10px;transition:width .5s"></div></div><span style="font-size:12px;font-weight:700;color:${cor}">${val}/${meta||'—'} (${pct}%)</span></div>`; }
+  v('metasContainer').innerHTML=`
+    <div class="card mb16">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+        <h3 style="font-size:16px;color:var(--brown)">🎯 Metas de ${fmtMes(mesAno)}</h3>
+        <button class="btn btn-secondary btn-sm" onclick="novoMeta()">✏️ Editar Meta</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <div><div style="font-size:13px;font-weight:700;margin-bottom:6px">📱 Posts nas Redes Sociais</div>${bar(0,meta.meta_posts)}<div class="td-sub">Registre manualmente quando postar</div></div>
+        <div><div style="font-size:13px;font-weight:700;margin-bottom:6px">📄 Panfletos Distribuídos</div>${bar(panfMes,meta.meta_panf)}</div>
+        <div><div style="font-size:13px;font-weight:700;margin-bottom:6px">📅 Atendimentos no Mês</div>${bar(agendMes,meta.meta_atend)}</div>
+      </div>
+    </div>`;
+}
+
+function novoMeta(){
+  const meta=allMetas.find(m=>m.mes===mesAtual)||{};
+  v('metaId').value=meta.id||''; v('metaMes').value=mesAtual;
+  v('metaPosts').value=meta.meta_posts||''; v('metaPanf').value=meta.meta_panf||''; v('metaAtend').value=meta.meta_atend||'';
+  openModal('mMeta');
+}
+async function salvarMeta(){
+  const payload={mes:v('metaMes').value,meta_posts:Number(v('metaPosts').value)||null,meta_panf:Number(v('metaPanf').value)||null,meta_atend:Number(v('metaAtend').value)||null};
+  const editId=v('metaId').value;
+  let err;
+  if(editId) ({error:err}=await sb.from('metas_pet').update(payload).eq('id',editId));
+  else ({error:err}=await sb.from('metas_pet').insert([payload]));
+  if(err){ toast('Erro: '+err.message,false); return; }
+  toast('Meta salva!'); closeModal('mMeta'); await loadAll(); renderMetas();
+}
+
+// ── REMARKETING ─────────────────────────────────
+function renderRemarketing(){
+  v('remarkBody').innerHTML=allRemarketing.length?allRemarketing.map(r=>`
+    <tr><td>${fmtDate(r.data)}</td><td><strong>${r.tema}</strong></td><td><span class="badge badge-blue">${r.canal}</span></td><td>${r.publico||'—'}</td><td style="font-size:12px">${r.observacoes||'—'}</td>
+    <td><button class="action-btn" onclick="confirmarDelete('remarketing_pet','${r.id}',loadAll,renderRemarketing)">🗑</button></td></tr>`).join('')
+  :'<tr><td colspan="6"><div class="empty">Nenhuma campanha registrada</div></td></tr>';
+}
+
+function novoRemarketing(){ ['rkId','rkTema','rkObs'].forEach(id=>v(id)&&(v(id).value='')); v('rkData').value=hoje; v('rkCanal').value='WhatsApp'; v('rkPublico').value='Todos os tutores'; openModal('mRemarketing'); }
+async function salvarRemarketing(){
+  const tema=v('rkTema').value.trim(); if(!tema){ toast('Informe o tema!',false); return; }
+  const {error}=await sb.from('remarketing_pet').insert([{data:v('rkData').value,tema,canal:v('rkCanal').value,publico:v('rkPublico').value,observacoes:v('rkObs').value||null}]);
+  if(error){ toast('Erro: '+error.message,false); return; }
+  toast('Campanha registrada!'); closeModal('mRemarketing'); await loadAll(); renderRemarketing();
+}
+
+// ── DELETE GENÉRICO ─────────────────────────────
+function confirmarDelete(tabela,id,cb1,cb2){
+  v('btnConfirmDel').onclick=async()=>{
+    const {error}=await sb.from(tabela).delete().eq('id',id);
+    if(error){ toast('Erro: '+error.message,false); return; }
+    toast('Excluído!'); closeModal('mConfirmDelete');
+    if(cb1) await cb1(); if(cb2) cb2();
+  };
+  openModal('mConfirmDelete');
+}
+
+// ── ANÁLISES ────────────────────────────────────
+const chartInstances={};
+function destroyChart(id){ if(chartInstances[id]){ chartInstances[id].destroy(); delete chartInstances[id]; } }
+function createChart(id,config){ destroyChart(id); if(!v(id)) return; chartInstances[id]=new Chart(v(id),config); }
+
+function getMeses(){
+  const meses=[]; const d=new Date('2026-05-01T12:00:00');
+  for(let i=0;i<12;i++){
+    const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0');
+    meses.push({key:`${y}-${m}`,label:fmtMes(`${y}-${m}`)});
+    d.setMonth(d.getMonth()+1);
+  }
+  return meses;
+}
+
+function loadAnalises(section){
+  const meses=getMeses();
+  if(section==='fin'){
+    // Faturamento por mês
+    const fatData=meses.map(m=>allAgendamentos.filter(a=>a.data_inicio&&a.data_inicio.startsWith(m.key)).reduce((s,a)=>s+(a.total_estimado||0),0));
+    createChart('cFatMes',{type:'bar',data:{labels:meses.map(m=>m.label),datasets:[{label:'Faturamento',data:fatData,backgroundColor:'#3D6B4F',borderRadius:5}]},options:chartOpts()});
+
+    // Custos vs Faturamento
+    const custData=meses.map(m=>{
+      const agMes=allAgendamentos.filter(a=>a.data_inicio&&a.data_inicio.startsWith(m.key)).map(a=>a.id);
+      const custViagem=allCustosAgend.filter(c=>agMes.includes(c.agendamento_id)).reduce((s,c)=>s+(c.valor||0),0);
+      const inv=allInvestimentos.filter(i=>i.data&&i.data.startsWith(m.key)).reduce((s,i)=>s+(i.valor||0),0);
+      const gg=allGastosGerais.filter(g=>g.data&&g.data.startsWith(m.key)).reduce((s,g)=>s+(g.valor||0),0);
+      return custViagem+inv+gg;
+    });
+    createChart('cCustosFat',{type:'bar',data:{labels:meses.map(m=>m.label),datasets:[{label:'Faturamento',data:fatData,backgroundColor:'#3D6B4F',borderRadius:5},{label:'Custos Totais',data:custData,backgroundColor:'#E07B39',borderRadius:5}]},options:{...chartOpts(),plugins:{legend:{display:true,labels:{font:{family:'Nunito',size:11},boxWidth:12}}}}});
+
+    // Receita por bairro
+    const bairroMap={};
+    allAgendamentos.forEach(a=>{ if(a.bairro) bairroMap[a.bairro]=(bairroMap[a.bairro]||0)+(a.total_estimado||0); });
+    const bOks=Object.entries(bairroMap).sort((a,b)=>b[1]-a[1]).slice(0,8);
+    createChart('cBairroReceita',{type:'bar',data:{labels:bOks.map(o=>o[0]),datasets:[{label:'Receita',data:bOks.map(o=>o[1]),backgroundColor:'#4A7FA5',borderRadius:4}]},options:{...chartOpts(),indexAxis:'y',plugins:{legend:{display:false}}}});
+
+    // Lucro líquido mensal
+    const lucroData=meses.map((m,i)=>fatData[i]-custData[i]);
+    createChart('cLucroMes',{type:'line',data:{labels:meses.map(m=>m.label),datasets:[{label:'Lucro',data:lucroData,borderColor:'#3D6B4F',backgroundColor:'rgba(61,107,79,0.1)',fill:true,tension:0.4,pointBackgroundColor:'#3D6B4F'}]},options:{...chartOpts(),plugins:{legend:{display:false}}}});
+  }
+  if(section==='pets'){
+    // Tipo de pet
+    const tipoPet={};
+    allPets.forEach(p=>{ if(p.tipo) tipoPet[p.tipo]=(tipoPet[p.tipo]||0)+1; });
+    const tpOks=Object.entries(tipoPet).sort((a,b)=>b[1]-a[1]);
+    createChart('cTipoPet',{type:'doughnut',data:{labels:tpOks.map(o=>o[0]),datasets:[{data:tpOks.map(o=>o[1]),backgroundColor:COLORS,hoverOffset:6}]},options:{responsive:true,plugins:{legend:{position:'right',labels:{font:{family:'Nunito',size:11},boxWidth:12}}}}});
+
+    // Agendamentos por mês
+    const agMesData=meses.map(m=>allAgendamentos.filter(a=>a.data_inicio&&a.data_inicio.startsWith(m.key)).length);
+    createChart('cAgendMes',{type:'bar',data:{labels:meses.map(m=>m.label),datasets:[{label:'Agendamentos',data:agMesData,backgroundColor:'#E07B39',borderRadius:5}]},options:{...chartOpts(),scales:{x:{grid:{display:false},ticks:{font:{family:'Nunito',size:11}}},y:{grid:{color:'#E8DDD0'},ticks:{font:{family:'Nunito',size:11},stepSize:1,callback:v=>Number.isInteger(v)?v:null}}}}});
+
+    // Bairros tutores
+    const bairroT={};
+    allTutores.forEach(t=>{ const b=t.bairro||t.bairro_outro; if(b) bairroT[b]=(bairroT[b]||0)+1; });
+    const btOks=Object.entries(bairroT).sort((a,b)=>b[1]-a[1]).slice(0,10);
+    createChart('cBairroTutor',{type:'bar',data:{labels:btOks.map(o=>o[0]),datasets:[{label:'Tutores',data:btOks.map(o=>o[1]),backgroundColor:'#6B9E7E',borderRadius:4}]},options:{...chartOpts(),indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{grid:{color:'#E8DDD0'},ticks:{font:{family:'Nunito',size:11},stepSize:1,callback:v=>Number.isInteger(v)?v:null}},y:{grid:{display:false},ticks:{font:{family:'Nunito',size:10}}}}}});
+
+    // Origem tutores
+    const origemT={};
+    allTutores.forEach(t=>{ if(t.origem) origemT[t.origem]=(origemT[t.origem]||0)+1; });
+    const orOks=Object.entries(origemT).sort((a,b)=>b[1]-a[1]);
+    createChart('cOrigemTutor',{type:'doughnut',data:{labels:orOks.map(o=>o[0]),datasets:[{data:orOks.map(o=>o[1]),backgroundColor:COLORS,hoverOffset:6}]},options:{responsive:true,plugins:{legend:{position:'right',labels:{font:{family:'Nunito',size:11},boxWidth:12}}}}});
+  }
+  if(section==='mkt'){
+    // Investimento mkt por mês
+    const invData=meses.map(m=>allInvestimentos.filter(i=>i.data&&i.data.startsWith(m.key)).reduce((s,i)=>s+(i.valor||0),0));
+    createChart('cMktMes',{type:'bar',data:{labels:meses.map(m=>m.label),datasets:[{label:'Investimento',data:invData,backgroundColor:'#4A7FA5',borderRadius:5}]},options:chartOpts()});
+
+    // Canal remarketing
+    const canalRk={};
+    allRemarketing.forEach(r=>{ if(r.canal) canalRk[r.canal]=(canalRk[r.canal]||0)+1; });
+    const rkOks=Object.entries(canalRk).sort((a,b)=>b[1]-a[1]);
+    createChart('cCanalRemark',{type:'doughnut',data:{labels:rkOks.map(o=>o[0]),datasets:[{data:rkOks.map(o=>o[1]),backgroundColor:COLORS,hoverOffset:6}]},options:{responsive:true,plugins:{legend:{position:'right',labels:{font:{family:'Nunito',size:11},boxWidth:12}}}}});
+
+    // Panfletagem por bairro
+    const panfBairro={};
+    allPanfletagens.forEach(p=>{ if(p.bairro) panfBairro[p.bairro]=(panfBairro[p.bairro]||0)+(p.quantidade||1); });
+    const pbOks=Object.entries(panfBairro).sort((a,b)=>b[1]-a[1]).slice(0,10);
+    createChart('cPanfBairro',{type:'bar',data:{labels:pbOks.map(o=>o[0]),datasets:[{label:'Panfletos',data:pbOks.map(o=>o[1]),backgroundColor:'#C9A84C',borderRadius:4}]},options:{...chartOpts(),indexAxis:'y',plugins:{legend:{display:false}}}});
+
+    // ROI
+    const fatTotal=allAgendamentos.reduce((s,a)=>s+(a.total_estimado||0),0);
+    const invTotal=allInvestimentos.reduce((s,i)=>s+(i.valor||0),0);
+    const ggTotal=allGastosGerais.reduce((s,g)=>s+(g.valor||0),0);
+    const custTotal=allCustosAgend.reduce((s,c)=>s+(c.valor||0),0);
+    const lucroTotal=fatTotal-invTotal-ggTotal-custTotal;
+    createChart('cROI',{type:'doughnut',data:{labels:['Lucro Líquido','Investimento Mkt','Gastos Gerais','Custos Viagem'],datasets:[{data:[Math.max(0,lucroTotal),invTotal,ggTotal,custTotal],backgroundColor:['#3D6B4F','#4A7FA5','#C9A84C','#E07B39'],hoverOffset:6}]},options:{responsive:true,plugins:{legend:{position:'right',labels:{font:{family:'Nunito',size:11},boxWidth:12}}}}});
+    const roi=invTotal>0?Math.round((fatTotal/invTotal-1)*100):0;
+    v('insROI').innerHTML=`<p>💡 Para cada R$ 1,00 investido em marketing, você gerou <strong>R$ ${invTotal>0?(fatTotal/invTotal).toFixed(2):'—'}</strong> em faturamento. ROI estimado: <strong>${roi}%</strong>.</p>`;
+  }
+}
+
+// ── INIT ────────────────────────────────────────
+async function init(){
+  initDateChip();
+  ['ttHorario','aHorario'].forEach(id=>{ const el=v(id); if(el) el.innerHTML=buildHorarioOpts(); });
+  await loadAll();
+  loadDashboard();
+}
+init();
+</script>
+</body>
+</html>
